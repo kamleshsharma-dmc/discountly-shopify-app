@@ -1,0 +1,2362 @@
+/* Shared discount form styles */
+
+/* ================================
+   CREATE DISCOUNT PAGE
+================================ */
+
+.create-discount-page {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  color: #25263a;
+  font-family: var(--sans);
+}
+
+.admin-main .admin-page:has(.create-discount-page) {
+  max-width: none;
+  padding-inline: 12px;
+}
+
+.influencer-discount-form {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+.influencer-discount-form > .discount-shopify-section {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+
+.influencer-discount-form > .discount-shopify-section > h4,
+.influencer-discount-form > .discount-shopify-section > .discount-field-help,
+.influencer-discount-form > .discount-shopify-section > .discount-form-row,
+.influencer-discount-form > .discount-shopify-section > .discount-form-feedback,
+.influencer-discount-form > .discount-shopify-section > .discount-tag-entry,
+.influencer-discount-form > .discount-shopify-section > .discount-selected-chips {
+  grid-column: 1 / -1;
+}
+
+.discount-campaign-cancel-edit {
+  margin-left: auto;
+  border: 1px solid var(--admin-border-strong, #dfe3eb);
+  border-radius: 8px;
+  padding: 7px 10px;
+  color: var(--admin-text-secondary, #55566b);
+  background: var(--admin-surface, #fff);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.discount-campaign-cancel-edit:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.influencer-discount-form > .discount-shopify-section > .discount-checkbox {
+  align-self: start;
+}
+
+.discount-campaigns {
+  display: grid;
+  width: 66.6667%;
+  gap: 12px;
+  box-sizing: border-box;
+  margin: 10px 0 0;
+  border: 1px solid var(--admin-border, #e8eaf1);
+  border-radius: 12px;
+  padding: 16px;
+  color: var(--admin-text, #252938);
+  background: var(--admin-surface, #fff);
+  box-shadow: 0 4px 16px rgba(30, 34, 57, 0.04);
+}
+
+.discount-campaigns-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.discount-campaigns-header h3 {
+  margin: 0;
+  color: var(--admin-text, #252938);
+  font-size: 16px;
+}
+
+.discount-campaigns-header p,
+.discount-campaign-message {
+  margin: 2px 0 0;
+  color: var(--admin-text-secondary, #697084);
+  font-size: 12px;
+}
+
+.discount-campaign-actions {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
+}
+
+.discount-campaign-search {
+  display: flex;
+  width: min(300px, 36vw);
+  min-width: 130px;
+  height: 40px;
+  align-items: center;
+  gap: 5px;
+  box-sizing: border-box;
+  border: 1px solid var(--admin-border-strong, #dfe3eb);
+  border-radius: 9px;
+  padding: 0 12px;
+  color: var(--admin-text-muted, #9298a8);
+}
+
+.discount-campaign-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  color: var(--admin-text, #252938);
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+}
+
+.discount-campaign-refresh {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--admin-border-strong, #dfe3eb);
+  border-radius: 8px;
+  padding: 0 11px;
+  color: var(--admin-text-secondary, #55566b);
+  background: var(--admin-surface-raised, #fff);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.discount-campaign-refresh:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.discount-campaign-table-wrap {
+  max-height: 280px;
+  overflow: auto;
+}
+
+.discount-campaign-table,
+.discount-coupon-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+  color: var(--admin-text-secondary, #55566b);
+  font-size: 12px;
+  line-height: 1.25;
+  text-align: left;
+}
+
+.discount-campaign-table,
+.discount-coupon-table {
+  table-layout: fixed;
+}
+
+.discount-campaign-table th,
+.discount-coupon-table th {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--admin-border, #e8eaf1);
+  color: var(--admin-text-secondary, #697084);
+  background: var(--admin-surface-muted, #f5f5fa);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.discount-campaign-table th:nth-child(1) {
+  width: 50%;
+}
+
+.discount-campaign-table th:nth-child(2) {
+  width: 22%;
+}
+
+.discount-campaign-table th:nth-child(3) {
+  width: 28%;
+}
+
+.discount-campaign-table td,
+.discount-coupon-table td {
+  border-top: 1px solid var(--admin-border, #e8eaf1);
+  padding: 10px 12px;
+  vertical-align: middle;
+}
+
+.discount-campaign-table > tbody > tr:hover td {
+  background: var(--admin-accent-soft, #f5f4ff);
+}
+
+.discount-campaign-toggle {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  padding: 0;
+  color: #2861c5;
+  background: transparent;
+  font: inherit;
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+}
+
+.discount-campaign-row-actions {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.discount-campaign-edit {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--admin-border-strong, #dfe3eb);
+  border-radius: 6px;
+  padding: 4px 7px;
+  color: var(--admin-text-secondary, #55566b);
+  background: var(--admin-surface, #fff);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.discount-campaign-edit:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.discount-campaign-toggle span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.discount-campaign-toggle > svg {
+  flex: 0 0 auto;
+  transition: transform 150ms ease;
+}
+
+.discount-campaign-toggle > svg.is-expanded {
+  transform: rotate(180deg);
+}
+
+.discount-campaign-detail-cell {
+  border-top: 0 !important;
+  padding: 6px 12px 10px !important;
+  background: var(--admin-surface-muted, #f5f5fa);
+}
+
+.discount-coupon-table th {
+  position: static;
+  background: transparent;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.discount-coupon-table th:first-child {
+  width: 36%;
+}
+
+.discount-coupon-table th:nth-child(2) {
+  width: 48%;
+}
+
+.discount-coupon-table th:last-child {
+  width: 16%;
+  text-align: right;
+}
+
+.discount-coupon-table td:last-child {
+  text-align: right;
+}
+
+.discount-coupon-table td code {
+  display: inline-block;
+  border: 1px solid var(--admin-accent-border, #d7d4fa);
+  border-radius: 5px;
+  padding: 2px 6px;
+  color: var(--admin-accent-text, #5148bd);
+  background: var(--admin-accent-soft, #efeffd);
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.discount-campaign-message.error {
+  color: var(--admin-danger, #a63838);
+}
+
+.dashboard-shell.theme-dark .discount-campaigns,
+.dashboard-shell.theme-dark .discount-campaign-table-wrap {
+  border-color: #303138;
+  background: #141519;
+}
+
+.dashboard-shell.theme-dark .discount-campaigns-header h3 {
+  color: #e7e8eb;
+}
+
+.dashboard-shell.theme-dark .discount-campaigns-header p,
+.dashboard-shell.theme-dark .discount-campaign-message,
+.dashboard-shell.theme-dark .discount-campaign-table,
+.dashboard-shell.theme-dark .discount-coupon-table {
+  color: #b6b8c2;
+}
+
+.dashboard-shell.theme-dark .discount-campaign-refresh {
+  border-color: #303138;
+  color: #e0e1e5;
+  background: #141519;
+}
+
+.dashboard-shell.theme-dark .discount-campaign-cancel-edit {
+  border-color: #303138;
+  color: #e0e1e5;
+  background: #141519;
+}
+
+.dashboard-shell.theme-dark .discount-campaign-search {
+  border-color: #303138;
+}
+
+.dashboard-shell.theme-dark .discount-campaign-search input {
+  color: #e0e1e5;
+}
+
+.dashboard-shell.theme-dark .discount-campaign-search input::placeholder {
+  color: #858791;
+}
+
+.dashboard-shell.theme-dark .discount-campaign-table th {
+  color: #b6b8c2;
+  background: #1b1c22;
+}
+
+.dashboard-shell.theme-dark .discount-campaign-table > tbody > tr:hover td {
+  background: #211f32;
+}
+
+.dashboard-shell.theme-dark .discount-campaign-table td,
+.dashboard-shell.theme-dark .discount-coupon-table td {
+  border-color: #303138;
+}
+
+.dashboard-shell.theme-dark .discount-campaign-table th,
+.dashboard-shell.theme-dark .discount-coupon-table th {
+  border-color: #303138;
+}
+
+.dashboard-shell.theme-dark .discount-campaign-toggle {
+  color: #9ab8ff;
+}
+
+.dashboard-shell.theme-dark .discount-campaign-edit {
+  border-color: #303138;
+  color: #e0e1e5;
+  background: #141519;
+}
+
+.dashboard-shell.theme-dark .discount-campaign-detail-cell {
+  background: #1b1c22;
+}
+
+.dashboard-shell.theme-dark .discount-coupon-table code {
+  border-color: #494477;
+  color: #c9c6ff;
+  background: #1b192a;
+}
+
+@media (max-width: 860px) {
+  .admin-main .admin-page:has(.create-discount-page) {
+    padding-inline: 10px;
+  }
+}
+
+@media (max-width: 640px) {
+  .influencer-discount-form > .discount-shopify-section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .discount-campaigns {
+    width: 100%;
+  }
+
+  .influencer-discount-form > .discount-shopify-section > * {
+    grid-column: 1;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-main .admin-page:has(.create-discount-page) {
+    padding-inline: 8px;
+  }
+
+  .discount-campaigns {
+    padding: 10px;
+  }
+
+  .discount-campaigns-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .discount-campaign-actions {
+    width: 100%;
+  }
+
+  .discount-campaign-search {
+    width: 100%;
+    flex: 1;
+  }
+
+  .discount-campaign-table th,
+  .discount-campaign-table td,
+  .discount-coupon-table th,
+  .discount-coupon-table td {
+    padding-right: 7px;
+    padding-left: 7px;
+  }
+
+  .discount-tag-entry {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .discount-tag-entry button {
+    min-height: 38px;
+  }
+}
+
+/* ================================
+   TOP HEADER
+================================ */
+
+.create-discount-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.create-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #e6e7ef;
+  background: #ffffff;
+  color: #55566b;
+  border-radius: 8px;
+  padding: 9px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.create-back-btn:hover {
+  background: #f0efff;
+  color: #6558c8;
+  border-color: #d8d3ff;
+}
+
+.create-discount-method {
+  font-size: 12px;
+  font-weight: 600;
+  color: #6558c8;
+  background: #efedff;
+  padding: 8px 14px;
+  border-radius: 20px;
+}
+
+/* ================================
+   PAGE HEADING
+================================ */
+
+.create-discount-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.create-discount-icon {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  display: grid;
+  place-items: center;
+  background: #eeecff;
+  color: #6558c8;
+  border-radius: 12px;
+}
+
+.create-discount-heading h1 {
+  font-size: 24px;
+  font-weight: 700;
+  color: #25263a;
+  line-height: 1.2;
+  margin: 0 0 4px;
+}
+
+.create-discount-heading p {
+  font-size: 12px;
+  color: #898a9c;
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* ================================
+   FORM CONTENT
+================================ */
+
+.create-discount-card {
+  width: 100%;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1px solid #e9eaf1;
+  border-radius: 13px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  box-shadow: 0 2px 8px rgba(35, 36, 65, 0.025);
+  transition: border-color 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+.create-discount-card:hover {
+  border-color: #dedbf8;
+  box-shadow: 0 4px 14px rgba(75, 67, 150, 0.04);
+}
+
+.create-discount-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.create-discount-section + .create-discount-section {
+  margin-top: 10px;
+  border-top: 1px solid #e9eaf1;
+  padding-top: 10px;
+}
+
+.create-discount-card h2 {
+  font-size: 14px;
+  font-weight: 700;
+  color: #292a40;
+  margin: 0;
+  line-height: 1.35;
+}
+
+/* ================================
+   FORM LABELS
+================================ */
+
+.create-discount-card label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #55566b;
+}
+
+/* ================================
+   INPUTS AND SELECTS
+================================ */
+
+.create-discount-card input,
+.create-discount-card select {
+  width: 100%;
+  height: 36px;
+  box-sizing: border-box;
+  border: 1px solid #e0e1e9;
+  border-radius: 8px;
+  padding: 0 11px;
+  font-size: 13px;
+  font-family: inherit;
+  font-weight: 400;
+  color: #333449;
+  background: #ffffff;
+  outline: none;
+  transition: border-color 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+.create-discount-card input::placeholder {
+  color: #a5a6b5;
+}
+
+.create-discount-card input:hover,
+.create-discount-card select:hover {
+  border-color: #bdb7f0;
+}
+
+.create-discount-card input:focus,
+.create-discount-card select:focus {
+  border-color: #7164d4;
+  box-shadow: 0 0 0 3px rgba(101, 88, 200, 0.10);
+}
+
+/* ================================
+   TWO COLUMN ROW
+================================ */
+
+.create-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (min-width: 768px) {
+  .create-discount-section > label {
+    width: 100%;
+  }
+}
+
+@media (max-width: 767px) {
+  .create-discount-section > label {
+    width: 100%;
+  }
+
+  .create-form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ================================
+   FOOTER BUTTONS
+================================ */
+
+.create-discount-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0 0;
+}
+
+.create-discount-footer button {
+  min-width: 96px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.create-cancel-btn {
+  color: #55566b;
+  background: #ffffff;
+  border: 1px solid #dedfe8;
+}
+
+.create-cancel-btn:hover {
+  background: #f0efff;
+  border-color: #c9c3f5;
+  color: #6558c8;
+}
+
+.create-save-btn {
+  color: #ffffff;
+  background: #6558c8;
+  border: 1px solid #6558c8;
+  box-shadow: 0 3px 8px rgba(101, 88, 200, 0.16);
+}
+
+.create-save-btn:hover {
+  background: #5548b5;
+  border-color: #5548b5;
+  box-shadow: 0 4px 12px rgba(101, 88, 200, 0.22);
+}
+
+.create-discount-footer button:active {
+  transform: scale(0.97);
+}
+
+/* ================================
+   RESPONSIVE TABLET
+================================ */
+
+@media (max-width: 900px) {
+  .create-discount-card {
+    padding: 13px 14px;
+  }
+}
+
+/* ================================
+   RESPONSIVE MOBILE
+================================ */
+
+@media (max-width: 600px) {
+  .create-discount-top {
+    margin-bottom: 12px;
+  }
+
+  .create-discount-heading {
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .create-discount-heading h1 {
+    font-size: 21px;
+  }
+
+  .create-discount-icon {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+  }
+
+  .create-discount-card {
+    padding: 12px 11px;
+    border-radius: 10px;
+  }
+
+  .create-discount-section {
+    gap: 8px;
+  }
+
+  .create-discount-section + .create-discount-section {
+    margin-top: 9px;
+    padding-top: 9px;
+  }
+
+  .create-form-row {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+
+  .create-discount-footer {
+    padding-top: 10px;
+  }
+}
+
+@media (max-width: 380px) {
+  .create-discount-heading h1 {
+    font-size: 19px;
+  }
+
+  .create-discount-card {
+    padding: 10px 9px;
+  }
+
+  .create-discount-footer button {
+    min-width: 86px;
+    padding: 0 10px;
+  }
+}
+
+.dashboard-shell.theme-dark .create-discount-page {
+  color: #e7e8eb;
+}
+
+.dashboard-shell.theme-dark .create-back-btn {
+  color: #c4c6cc;
+  border-color: #303138;
+  background: #141519;
+}
+
+.dashboard-shell.theme-dark .create-back-btn:hover {
+  color: #fff;
+  border-color: #484a54;
+  background: #1d1e23;
+}
+
+.dashboard-shell.theme-dark .create-discount-method {
+  color: #c9c6ff;
+  background: #211f32;
+}
+
+.dashboard-shell.theme-dark .create-discount-icon {
+  color: #a6a1ff;
+  background: #1d1b32;
+}
+
+.dashboard-shell.theme-dark .create-discount-heading h1,
+.dashboard-shell.theme-dark .create-discount-card h2 {
+  color: #f0f1f3;
+}
+
+.dashboard-shell.theme-dark .create-discount-heading p {
+  color: #9698a0;
+}
+
+.dashboard-shell.theme-dark .create-discount-card {
+  border-color: #25262b;
+  background: #0b0c0f;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+}
+
+.dashboard-shell.theme-dark .create-discount-card:hover {
+  border-color: #34353c;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+}
+
+.dashboard-shell.theme-dark .create-discount-section + .create-discount-section {
+  border-top-color: #25262b;
+}
+
+.dashboard-shell.theme-dark .create-discount-card label {
+  color: #c9cbd1;
+}
+
+.dashboard-shell.theme-dark .create-discount-card input,
+.dashboard-shell.theme-dark .create-discount-card select {
+  color: #e0e1e5;
+  border-color: #303138;
+  background: #141519;
+  color-scheme: dark;
+}
+
+.dashboard-shell.theme-dark .create-discount-card input::placeholder {
+  color: #858791;
+}
+
+.dashboard-shell.theme-dark .create-discount-card input:hover,
+.dashboard-shell.theme-dark .create-discount-card select:hover {
+  border-color: #484a54;
+}
+
+.dashboard-shell.theme-dark .create-discount-card input:focus,
+.dashboard-shell.theme-dark .create-discount-card select:focus {
+  border-color: #8f8aff;
+  box-shadow: 0 0 0 3px rgba(143, 138, 255, 0.14);
+}
+
+.dashboard-shell.theme-dark .create-cancel-btn {
+  color: #c4c6cc;
+  border-color: #303138;
+  background: #141519;
+}
+
+.dashboard-shell.theme-dark .create-cancel-btn:hover {
+  color: #e3e1ff;
+  border-color: #494477;
+  background: #1b192a;
+}
+
+.create-discount-form {
+  display: grid;
+  width: min(100%, 860px);
+  gap: 12px;
+  box-sizing: border-box;
+  margin: 0 auto;
+  border: 1px solid var(--admin-border, #e8eaf1);
+  border-radius: 13px;
+  padding: 16px;
+  color: var(--admin-text, #252938);
+  background: var(--admin-surface, #fff);
+  box-shadow: 0 8px 24px rgba(30, 34, 57, 0.06);
+}
+
+.discount-form-header {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  border-bottom: 1px solid var(--admin-border, #e8eaf1);
+  padding-bottom: 12px;
+}
+
+.create-discount-form .discount-type-icon {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  place-items: center;
+  border-radius: 13px;
+  color: #5b50c6;
+  background: #efeffd;
+}
+
+.create-discount-form .discount-type-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.create-discount-form .discount-type-info h3 {
+  margin: 0 0 4px;
+  color: var(--admin-text, #252938);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.create-discount-form .discount-type-info p {
+  margin: 0;
+  color: var(--admin-text-secondary, #697084);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.discount-form-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  border: 1px solid #dcd9fa;
+  border-radius: 10px;
+  padding: 12px 14px;
+  color: #5148bd;
+  background: #f5f4ff;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.discount-form-notice svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
+.discount-form-notice p {
+  min-width: 0;
+  margin: 0;
+}
+
+.discount-form-group {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  color: var(--admin-text, #252938);
+}
+
+.discount-form-group > label:not(.discount-checkbox) {
+  color: var(--admin-text-secondary, #55566b);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.discount-form-group input:not([type="checkbox"]),
+.discount-form-group select {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  box-sizing: border-box;
+  border: 1px solid var(--admin-border-strong, #dfe3eb);
+  border-radius: 9px;
+  padding: 0 12px;
+  color: var(--admin-text, #252938);
+  background: var(--admin-surface-raised, #fff);
+  font: inherit;
+  font-size: 13px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.discount-form-group input::placeholder {
+  color: var(--admin-text-muted, #9298a8);
+}
+
+.discount-form-group input:not([type="checkbox"]):hover,
+.discount-form-group select:hover {
+  border-color: #b7b0ef;
+}
+
+.discount-form-group input:not([type="checkbox"]):focus,
+.discount-form-group select:focus {
+  border-color: var(--admin-accent, #6258d8);
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(98, 88, 216, 0.13);
+}
+
+.discount-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 10px;
+}
+
+.discount-input-with-symbol {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.discount-input-with-symbol input {
+  padding-right: 42px !important;
+}
+
+.discount-input-with-symbol span {
+  position: absolute;
+  right: 13px;
+  color: var(--admin-text-secondary, #697084);
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.discount-checkbox {
+  display: flex;
+  width: 100%;
+  min-height: 38px;
+  align-items: flex-start;
+  gap: 10px;
+  box-sizing: border-box;
+  border: 1px solid var(--admin-border, #e8eaf1);
+  border-radius: 9px;
+  padding: 9px 10px;
+  color: var(--admin-text-secondary, #55566b);
+  background: var(--admin-surface-raised, #fff);
+  font-size: 13px;
+  line-height: 1.45;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+.discount-checkbox:hover {
+  border-color: #c9c4f3;
+  background: #fafaff;
+}
+
+.discount-checkbox input {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  margin: 1px 0 0;
+  accent-color: #6258d8;
+  cursor: pointer;
+}
+
+.create-discount-card .discount-checkbox {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 10px;
+  border: 1px solid var(--admin-border, #e8eaf1);
+  border-radius: 9px;
+  padding: 11px 12px;
+  color: var(--admin-text-secondary, #55566b);
+  background: var(--admin-surface-raised, #fff);
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.create-discount-card .discount-checkbox input {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  margin: 1px 0 0;
+  padding: 0;
+}
+
+.create-discount-card .discount-checkbox:hover {
+  border-color: #c9c4f3;
+  background: #fafaff;
+}
+
+.discount-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  border-top: 1px solid var(--admin-border, #e8eaf1);
+  padding-top: 12px;
+}
+
+.create-discount-form .discount-cancel-btn,
+.create-discount-form .discount-continue-btn {
+  min-width: 116px;
+  min-height: 40px;
+  border-radius: 9px;
+  padding: 0 16px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 150ms ease, background 150ms ease, border-color 150ms ease,
+    transform 150ms ease;
+}
+
+.create-discount-form .discount-cancel-btn {
+  border: 1px solid var(--admin-border-strong, #dfe3eb);
+  color: var(--admin-text-secondary, #55566b);
+  background: var(--admin-surface-raised, #fff);
+}
+
+.create-discount-form .discount-cancel-btn:hover:not(:disabled) {
+  border-color: #c9c4f3;
+  color: #5148bd;
+  background: #f5f4ff;
+}
+
+.create-discount-form .discount-continue-btn {
+  border: 1px solid #6258d8;
+  color: #fff;
+  background: #6258d8;
+  box-shadow: 0 4px 10px rgba(98, 88, 216, 0.18);
+}
+
+.create-discount-form .discount-continue-btn:hover:not(:disabled) {
+  border-color: #5148bd;
+  background: #5148bd;
+}
+
+.create-discount-form button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.create-discount-form button:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+
+.create-discount-form button:focus-visible,
+.create-discount-form input:focus-visible,
+.create-discount-form select:focus-visible {
+  outline: 3px solid rgba(98, 88, 216, 0.24);
+  outline-offset: 2px;
+}
+
+.dashboard-shell.theme-dark .create-discount-form {
+  border-color: #25262b;
+  color: #e7e8eb;
+  background: #0b0c0f;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+}
+
+.dashboard-shell.theme-dark .discount-form-header,
+.dashboard-shell.theme-dark .discount-form-footer {
+  border-color: #25262b;
+}
+
+.dashboard-shell.theme-dark .create-discount-form .discount-type-icon {
+  color: #a6a1ff;
+  background: #1d1b32;
+}
+
+.dashboard-shell.theme-dark .create-discount-form .discount-type-info h3,
+.dashboard-shell.theme-dark .discount-form-group {
+  color: #f0f1f3;
+}
+
+.dashboard-shell.theme-dark .create-discount-form .discount-type-info p,
+.dashboard-shell.theme-dark .discount-form-group > label:not(.discount-checkbox) {
+  color: #b6b8c2;
+}
+
+.dashboard-shell.theme-dark .discount-form-notice {
+  border-color: #39345d;
+  color: #d6d1ff;
+  background: #1b192a;
+}
+
+.dashboard-shell.theme-dark .discount-form-group input:not([type="checkbox"]),
+.dashboard-shell.theme-dark .discount-form-group select {
+  border-color: #303138;
+  color: #e0e1e5;
+  background: #141519;
+  color-scheme: dark;
+}
+
+.dashboard-shell.theme-dark .discount-checkbox {
+  border-color: #303138;
+  color: #c9cbd1;
+  background: #141519;
+}
+
+.dashboard-shell.theme-dark .discount-checkbox:hover {
+  border-color: #494477;
+  background: #1b192a;
+}
+
+.dashboard-shell.theme-dark .create-discount-card .discount-checkbox {
+  border-color: #303138;
+  color: #c9cbd1;
+  background: #141519;
+}
+
+.dashboard-shell.theme-dark .create-discount-card .discount-checkbox:hover {
+  border-color: #494477;
+  background: #1b192a;
+}
+
+.dashboard-shell.theme-dark .create-discount-form .discount-cancel-btn {
+  border-color: #303138;
+  color: #c4c6cc;
+  background: #141519;
+}
+
+.dashboard-shell.theme-dark .create-discount-form .discount-cancel-btn:hover:not(:disabled) {
+  border-color: #494477;
+  color: #e3e1ff;
+  background: #1b192a;
+}
+
+.dashboard-shell.theme-dark .create-discount-form .discount-continue-btn {
+  border-color: #5148bd;
+  background: #5148bd;
+}
+
+.dashboard-shell.theme-dark .create-discount-form .discount-continue-btn:hover:not(:disabled) {
+  border-color: #6258d8;
+  background: #6258d8;
+}
+
+@media (max-width: 640px) {
+  .create-discount-form {
+    gap: 10px;
+    border-radius: 12px;
+    padding: 12px;
+  }
+
+  .discount-form-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+
+@media (max-width: 767px) {
+  .create-discount-form .discount-form-footer {
+    display: flex;
+    flex-wrap: nowrap;
+  }
+
+  .create-discount-form .discount-cancel-btn,
+  .create-discount-form .discount-continue-btn {
+    width: auto;
+  }
+}
+
+@media (max-width: 420px) {
+  .create-discount-form {
+    padding: 10px;
+  }
+
+  .discount-form-header {
+    align-items: flex-start;
+    gap: 11px;
+  }
+
+  .create-discount-form .discount-type-icon {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+  }
+
+  .create-discount-form .discount-type-info h3 {
+    font-size: 15px;
+  }
+
+  .discount-form-footer {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .create-discount-form .discount-cancel-btn,
+  .create-discount-form .discount-continue-btn {
+    width: 100%;
+    min-width: 0;
+    padding: 0 10px;
+  }
+}
+
+.discount-influencer-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--admin-text-secondary, #697084);
+  font-size: 12px;
+}
+
+.discount-influencer-toolbar button {
+  border: 0;
+  padding: 4px 0;
+  color: var(--admin-accent-text, #5148bd);
+  background: transparent;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.discount-influencer-list {
+  display: grid;
+  max-height: 260px;
+  gap: 7px;
+  overflow: auto;
+  padding: 2px;
+}
+
+.discount-influencer-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  border: 1px solid var(--admin-border, #e8eaf1);
+  border-radius: 9px;
+  padding: 8px 10px;
+  background: var(--admin-surface-raised, #fff);
+  cursor: pointer;
+}
+
+.discount-influencer-option:has(input:checked) {
+  border-color: var(--admin-accent, #6258d8);
+  background: var(--admin-accent-soft, #f5f4ff);
+}
+
+.discount-influencer-option input {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  accent-color: var(--admin-accent, #6258d8);
+}
+
+.discount-influencer-option span {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.discount-influencer-option strong,
+.discount-influencer-option small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.discount-influencer-option strong {
+  color: var(--admin-text, #252938);
+  font-size: 13px;
+}
+
+.discount-influencer-option small,
+.discount-influencer-empty {
+  color: var(--admin-text-secondary, #697084);
+  font-size: 12px;
+}
+
+.discount-influencer-option .discount-influencer-code-preview code {
+  color: var(--admin-accent, #6258d8);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.discount-influencer-empty {
+  margin: 0;
+  padding: 18px 10px;
+  text-align: center;
+}
+
+.discount-form-feedback {
+  border: 1px solid;
+  border-radius: 9px;
+  padding: 12px 14px;
+  font-size: 13px;
+}
+
+.discount-form-feedback.error {
+  border-color: #f1c2c2;
+  color: #a52c2c;
+  background: #fff5f5;
+}
+
+.discount-form-feedback.success {
+  border-color: #b9e6ca;
+  color: #187642;
+  background: #eaf8ef;
+}
+
+.discount-form-feedback ul {
+  display: grid;
+  gap: 5px;
+  margin: 9px 0 0;
+  padding-left: 20px;
+}
+
+.discount-form-feedback code {
+  font-weight: 700;
+}
+
+.discount-form-feedback > span {
+  display: block;
+  margin-top: 8px;
+}
+
+.dashboard-shell.theme-dark .discount-influencer-toolbar {
+  color: #b6b8c2;
+}
+
+.dashboard-shell.theme-dark .discount-influencer-toolbar button {
+  color: #c9c6ff;
+}
+
+.dashboard-shell.theme-dark .discount-influencer-option {
+  border-color: #303138;
+  background: #141519;
+}
+
+.dashboard-shell.theme-dark .discount-influencer-option:has(input:checked) {
+  border-color: #8f8aff;
+  background: #1b192a;
+}
+
+.dashboard-shell.theme-dark .discount-influencer-option strong {
+  color: #e7e8eb;
+}
+
+.dashboard-shell.theme-dark .discount-influencer-option small,
+.dashboard-shell.theme-dark .discount-influencer-empty {
+  color: #b6b8c2;
+}
+
+.dashboard-shell.theme-dark .discount-form-feedback.error {
+  border-color: #633b3b;
+  color: #ffb4b4;
+  background: #2a1719;
+}
+
+.dashboard-shell.theme-dark .discount-form-feedback.success {
+  border-color: #285d3c;
+  color: #79d9a4;
+  background: #14251b;
+}
+
+.discount-shopify-section {
+  display: grid;
+  gap: 9px;
+  border: 1px solid var(--admin-border, #e8eaf1);
+  border-radius: 10px;
+  padding: 12px;
+  background: var(--admin-surface-raised, #fff);
+}
+
+.discount-shopify-section > h4 {
+  margin: 0;
+  color: var(--admin-text, #252938);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.discount-radio-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--admin-text-secondary, #55566b);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.discount-radio-option input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--admin-accent, #6258d8);
+}
+
+.discount-minimum-value {
+  max-width: 360px;
+}
+
+.discount-field-help {
+  color: var(--admin-text-secondary, #697084);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.discount-checkbox.is-disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.discount-option-image {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.discount-load-more {
+  min-height: 34px;
+  border: 1px solid var(--admin-border-strong, #dfe3eb);
+  border-radius: 8px;
+  color: var(--admin-text, #252938);
+  background: var(--admin-surface-raised, #fff);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.discount-selected-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.discount-selected-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  border: 1px solid var(--admin-accent-border, #d8d3ff);
+  border-radius: 7px;
+  padding: 5px 7px 5px 10px;
+  color: var(--admin-accent-text, #5148bd);
+  background: var(--admin-accent-soft, #f5f4ff);
+  font-size: 12px;
+}
+
+.discount-selected-chip button {
+  border: 0;
+  padding: 0 2px;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.discount-tag-entry {
+  display: flex;
+  gap: 8px;
+}
+
+.discount-tag-entry input {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+  border: 1px solid var(--admin-border-strong, #dfe3eb);
+  border-radius: 9px;
+  padding: 0 12px;
+  color: var(--admin-text, #252938);
+  background: var(--admin-surface-raised, #fff);
+  font: inherit;
+  font-size: 13px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.discount-tag-entry input::placeholder {
+  color: var(--admin-text-muted, #9298a8);
+}
+
+.discount-tag-entry input:focus {
+  border-color: var(--admin-accent, #6258d8);
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(98, 88, 216, 0.13);
+}
+
+.discount-customer-ids-input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1px solid var(--admin-border-strong, #dfe3eb);
+  border-radius: 9px;
+  padding: 10px 12px;
+  color: var(--admin-text, #252938);
+  background: var(--admin-surface-raised, #fff);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  resize: vertical;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.discount-customer-ids-input::placeholder {
+  color: var(--admin-text-muted, #9298a8);
+}
+
+.discount-customer-ids-input:focus {
+  border-color: var(--admin-accent, #6258d8);
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(98, 88, 216, 0.13);
+}
+
+.discount-tag-entry button {
+  flex: 0 0 auto;
+  border: 1px solid var(--admin-border-strong, #dfe3eb);
+  border-radius: 8px;
+  padding: 0 12px;
+  color: var(--admin-text, #252938);
+  background: var(--admin-surface-raised, #fff);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.discount-tag-entry button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.dashboard-shell.theme-dark .discount-shopify-section {
+  border-color: #303138;
+  background: #141519;
+}
+
+.dashboard-shell.theme-dark .discount-shopify-section > h4,
+.dashboard-shell.theme-dark .discount-radio-option {
+  color: #e7e8eb;
+}
+
+.dashboard-shell.theme-dark .discount-field-help {
+  color: #b6b8c2;
+}
+
+.dashboard-shell.theme-dark .discount-load-more,
+.dashboard-shell.theme-dark .discount-tag-entry button {
+  border-color: #303138;
+  color: #e0e1e5;
+  background: #141519;
+}
+
+.dashboard-shell.theme-dark .discount-tag-entry input {
+  border-color: #303138;
+  color: #e0e1e5;
+  background: #141519;
+  color-scheme: dark;
+}
+
+.dashboard-shell.theme-dark .discount-customer-ids-input {
+  border-color: #303138;
+  color: #e0e1e5;
+  background: #141519;
+  color-scheme: dark;
+}
+
+.dashboard-shell.theme-dark .discount-customer-ids-input:focus {
+  border-color: #8f8aff;
+  box-shadow: 0 0 0 3px rgba(143, 138, 255, 0.14);
+}
+
+.dashboard-shell.theme-dark .discount-customer-ids-input::placeholder {
+  color: #858791;
+}
+
+.dashboard-shell.theme-dark .discount-tag-entry input:focus {
+  border-color: #8f8aff;
+  box-shadow: 0 0 0 3px rgba(143, 138, 255, 0.14);
+}
+
+.dashboard-shell.theme-dark .discount-tag-entry input::placeholder {
+  color: #858791;
+}
+
+.dashboard-shell.theme-dark .discount-selected-chip {
+  border-color: #494477;
+  color: #d6d1ff;
+  background: #1b192a;
+}
+
+/* ================================
+   METHOD TOGGLE & FORM CONTROLS
+   (Matching .discount-method-toggle style)
+================================ */
+
+.discount-method-toggle {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 4px;
+  border: 1px solid var(--admin-border, #e8eaf1);
+  border-radius: 10px;
+  background: var(--admin-surface-raised, #f8f8fc);
+}
+
+.discount-method-toggle button {
+  min-height: 36px;
+  border: 0;
+  border-radius: 8px;
+  padding: 0 12px;
+  color: var(--admin-text-secondary, #55566b);
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 150ms ease, background 150ms ease, box-shadow 150ms ease;
+}
+
+.discount-method-toggle button:hover {
+  color: var(--admin-text, #252938);
+}
+
+.discount-method-toggle button.active {
+  color: #ffffff;
+  background: #6258d8;
+  box-shadow: 0 2px 6px rgba(98, 88, 216, 0.22);
+}
+
+/* ================================
+   MISSING CSS FOR BUY X GET Y FORM
+================================ */
+
+.discount-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.discount-label-row > label {
+  color: var(--admin-text-secondary, #55566b);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.discount-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  padding: 4px 8px;
+  border-radius: 7px;
+  color: var(--admin-accent-text, #5148bd);
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: color 150ms ease, background 150ms ease;
+}
+
+.discount-link-btn:hover {
+  color: #6258d8;
+  background: #f5f4ff;
+}
+
+.discount-radio-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+}
+
+.discount-search-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.discount-search-row input {
+  flex: 1;
+}
+
+.discount-secondary-btn {
+  flex: 0 0 auto;
+  min-height: 42px;
+  border: 1px solid var(--admin-border-strong, #dfe3eb);
+  border-radius: 9px;
+  padding: 0 14px;
+  color: var(--admin-text, #252938);
+  background: var(--admin-surface-raised, #fff);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 150ms ease, background 150ms ease, border-color 150ms ease;
+}
+
+.discount-secondary-btn:hover {
+  border-color: #c9c4f3;
+  color: #5148bd;
+  background: #f5f4ff;
+}
+
+/* ================================
+   DARK THEME OVERRIDES
+================================ */
+
+.dashboard-shell.theme-dark .discount-method-toggle {
+  border-color: #303138;
+  background: #141519;
+}
+
+.dashboard-shell.theme-dark .discount-method-toggle button {
+  color: #c4c6cc;
+}
+
+.dashboard-shell.theme-dark .discount-method-toggle button:hover {
+  color: #f0f1f3;
+}
+
+.dashboard-shell.theme-dark .discount-method-toggle button.active {
+  color: #ffffff;
+  background: #6258d8;
+}
+
+.dashboard-shell.theme-dark .discount-label-row > label {
+  color: #b6b8c2;
+}
+
+.dashboard-shell.theme-dark .discount-link-btn {
+  color: #c9c6ff;
+}
+
+.dashboard-shell.theme-dark .discount-link-btn:hover {
+  color: #e3e1ff;
+  background: #1b192a;
+}
+
+.dashboard-shell.theme-dark .discount-secondary-btn {
+  border-color: #303138;
+  color: #e0e1e5;
+  background: #141519;
+}
+
+.dashboard-shell.theme-dark .discount-secondary-btn:hover {
+  border-color: #494477;
+  color: #e3e1ff;
+  background: #1b192a;
+}
+
+/* ================================
+   MOBILE RESPONSIVE
+================================ */
+
+@media (max-width: 480px) {
+  .discount-search-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .discount-secondary-btn {
+    width: 100%;
+  }
+}
+
+/* ================================
+   METHOD TOGGLE (SMOOTH & BALANCED LENGTH)
+================================ */
+
+.discount-method-toggle {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: repeat(2, minmax(136px, 1fr));
+  width: fit-content;
+  max-width: 100%;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--admin-border, #e8eaf1);
+  border-radius: 11px;
+  background: var(--admin-surface-raised, #f4f4f9);
+  box-shadow: inset 0 1px 2px rgba(37, 38, 58, 0.04);
+}
+
+.discount-method-toggle button {
+  min-height: 36px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 0 16px;
+  color: var(--admin-text-secondary, #55566b);
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.discount-method-toggle button:hover:not(.active) {
+  color: var(--admin-text, #252938);
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.discount-method-toggle button.active {
+  color: #ffffff;
+  border-color: #6258d8;
+  background: linear-gradient(135deg, #6d62e2 0%, #5c51cf 100%);
+  box-shadow:
+    0 3px 10px rgba(98, 88, 216, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.discount-method-toggle button:active {
+  transform: scale(0.98);
+}
+
+/* ================================
+   GENERATE RANDOM CODE BUTTON (COOL & SMOOTH)
+================================ */
+
+.discount-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.discount-label-row > label {
+  color: var(--admin-text-secondary, #55566b);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.discount-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--admin-accent-border, #dcd7ff);
+  border-radius: 999px;
+  padding: 5px 12px;
+  color: var(--admin-accent-text, #5148bd);
+  background: var(--admin-accent-soft, #f5f4ff);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.discount-link-btn svg {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.discount-link-btn:hover {
+  color: #463db0;
+  border-color: #c2b9ff;
+  background: #ebe8ff;
+  box-shadow: 0 3px 10px rgba(98, 88, 216, 0.14);
+  transform: translateY(-1px);
+}
+
+.discount-link-btn:hover svg {
+  transform: rotate(14deg) scale(1.08);
+}
+
+.discount-link-btn:active {
+  transform: translateY(0) scale(0.97);
+}
+
+/* ================================
+   DARK THEME OVERRIDES
+================================ */
+
+.dashboard-shell.theme-dark .discount-method-toggle {
+  border-color: #2e3038;
+  background: #131418;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.dashboard-shell.theme-dark .discount-method-toggle button {
+  color: #b5b8c2;
+}
+
+.dashboard-shell.theme-dark .discount-method-toggle button:hover:not(.active) {
+  color: #f0f1f3;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.dashboard-shell.theme-dark .discount-method-toggle button.active {
+  color: #ffffff;
+  border-color: #786ef0;
+  background: linear-gradient(135deg, #746ae8 0%, #5b50d1 100%);
+  box-shadow:
+    0 4px 12px rgba(116, 106, 232, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.dashboard-shell.theme-dark .discount-label-row > label {
+  color: #b6b8c2;
+}
+
+.dashboard-shell.theme-dark .discount-link-btn {
+  color: #d4d0ff;
+  border-color: #3c3764;
+  background: #1c192e;
+}
+
+.dashboard-shell.theme-dark .discount-link-btn:hover {
+  color: #ffffff;
+  border-color: #6b61df;
+  background: #25213d;
+  box-shadow: 0 4px 12px rgba(108, 98, 224, 0.22);
+}
+
+/* ================================
+   RESPONSIVE ADJUSTMENTS
+================================ */
+
+@media (max-width: 520px) {
+  .discount-method-toggle {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .discount-method-toggle button {
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .discount-label-row {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+}
+
+/* ================================
+   SCHEDULE SECTION (START DATE & END DATE)
+================================ */
+
+.discount-shopify-section .discount-form-row,
+.discount-form-section .discount-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 14px;
+}
+
+.discount-shopify-section .discount-form-group > label:not(.discount-checkbox):not(.discount-radio),
+.discount-form-section .discount-form-group > label:not(.discount-checkbox):not(.discount-radio) {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 20px;
+  color: var(--admin-text-secondary, #55566b);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.discount-shopify-section input[type="datetime-local"],
+.discount-form-section input[type="datetime-local"] {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  box-sizing: border-box;
+  border: 1px solid var(--admin-border-strong, #dfe3eb);
+  border-radius: 9px;
+  padding: 0 12px;
+  color: var(--admin-text, #252938);
+  background: var(--admin-surface-raised, #fff);
+  font: inherit;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+  transition:
+    border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.discount-shopify-section input[type="datetime-local"]:hover,
+.discount-form-section input[type="datetime-local"]:hover {
+  border-color: #b7b0ef;
+}
+
+.discount-shopify-section input[type="datetime-local"]:focus,
+.discount-form-section input[type="datetime-local"]:focus {
+  border-color: var(--admin-accent, #6258d8);
+  box-shadow: 0 0 0 3px rgba(98, 88, 216, 0.14);
+}
+
+.discount-shopify-section input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+.discount-form-section input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.7;
+  border-radius: 5px;
+  padding: 2px;
+  transition: opacity 150ms ease, background-color 150ms ease;
+}
+
+.discount-shopify-section input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover,
+.discount-form-section input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+  background-color: rgba(98, 88, 216, 0.08);
+}
+
+/* Right column "Set end date" alignment with left "Start date *" label */
+.discount-shopify-section .discount-form-group > .discount-checkbox,
+.discount-form-section .discount-form-group > .discount-checkbox {
+  margin-top: 27px;
+}
+
+.discount-shopify-section .discount-form-group > .discount-checkbox + input[type="datetime-local"],
+.discount-form-section .discount-form-group > .discount-checkbox + input[type="datetime-local"] {
+  margin-top: 8px;
+}
+
+/* ================================
+   DARK THEME OVERRIDES
+================================ */
+
+.dashboard-shell.theme-dark .discount-shopify-section .discount-form-group > label:not(.discount-checkbox):not(.discount-radio),
+.dashboard-shell.theme-dark .discount-form-section .discount-form-group > label:not(.discount-checkbox):not(.discount-radio) {
+  color: #b6b8c2;
+}
+
+.dashboard-shell.theme-dark .discount-shopify-section input[type="datetime-local"],
+.dashboard-shell.theme-dark .discount-form-section input[type="datetime-local"] {
+  border-color: #303138;
+  color: #e0e1e5;
+  background: #141519;
+  color-scheme: dark;
+}
+
+.dashboard-shell.theme-dark .discount-shopify-section input[type="datetime-local"]:hover,
+.dashboard-shell.theme-dark .discount-form-section input[type="datetime-local"]:hover {
+  border-color: #484a54;
+}
+
+.dashboard-shell.theme-dark .discount-shopify-section input[type="datetime-local"]:focus,
+.dashboard-shell.theme-dark .discount-form-section input[type="datetime-local"]:focus {
+  border-color: #8f8aff;
+  box-shadow: 0 0 0 3px rgba(143, 138, 255, 0.16);
+}
+
+/* ================================
+   RESPONSIVE MOBILE
+================================ */
+
+@media (max-width: 640px) {
+  .discount-shopify-section .discount-form-row,
+  .discount-form-section .discount-form-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .discount-shopify-section .discount-form-group > .discount-checkbox,
+  .discount-form-section .discount-form-group > .discount-checkbox {
+    margin-top: 0;
+  }
+}
+.influencer-discount-form .discount-form-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    width: 100%;
+}
+
+@media (max-width: 600px) {
+    .influencer-discount-form .discount-form-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* ========================================
+   FULL WIDTH LAYOUT - COL-12
+======================================== */
+
+/* Create Discount Page */
+
+.create-discount-page {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Admin Main Page */
+
+.admin-main .admin-page:has(.create-discount-page) {
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
+    padding-inline: 12px;
+}
+
+/* Influencer Discount Form */
+
+.influencer-discount-form {
+    display: grid;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+/* Create Discount Form */
+
+.create-discount-form {
+    display: grid;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+/* Shopify Sections */
+
+.influencer-discount-form > .discount-shopify-section {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Campaign List - Full Width */
+
+.discount-campaigns {
+    display: grid;
+    grid-column: 1 / -1;
+
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+
+    box-sizing: border-box;
+    margin: 10px 0 0;
+}
+
+/* Campaign Header */
+
+.discount-campaigns-header {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+/* Campaign Actions */
+
+.discount-campaign-actions {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+}
+
+/* Campaign Table */
+
+.discount-campaign-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    max-height: 350px;
+    overflow-x: auto;
+    overflow-y: auto;
+    box-sizing: border-box;
+}
+
+.discount-campaign-table,
+.discount-coupon-table {
+    width: 100%;
+    min-width: 600px;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+/* Campaign Detail */
+
+.discount-campaign-detail-cell {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.discount-campaign-detail-cell .discount-coupon-table {
+    width: 100%;
+}
+
+/* Form Rows */
+
+.influencer-discount-form .discount-form-row {
+    display: grid;
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+/* Form Sections */
+
+.discount-shopify-section,
+.discount-form-section,
+.create-discount-card {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+/* Responsive */
+
+@media (max-width: 860px) {
+    .admin-main .admin-page:has(.create-discount-page) {
+        padding-inline: 10px;
+    }
+}
+
+@media (max-width: 640px) {
+    .discount-campaigns {
+        width: 100%;
+        padding: 12px;
+    }
+
+    .discount-campaigns-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .discount-campaign-actions {
+        width: 100%;
+    }
+
+    .discount-campaign-search {
+        width: 100%;
+        min-width: 0;
+        flex: 1;
+    }
+
+    .influencer-discount-form > .discount-shopify-section {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .influencer-discount-form > .discount-shopify-section > * {
+        grid-column: 1 / -1;
+    }
+
+    .influencer-discount-form .discount-form-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .admin-main .admin-page:has(.create-discount-page) {
+        padding-inline: 8px;
+    }
+
+    .discount-campaigns {
+        padding: 10px;
+    }
+
+    .create-discount-form {
+        padding: 10px;
+    }
+}

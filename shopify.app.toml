@@ -1,0 +1,66 @@
+# Shopify CLI app configuration
+# `shopify app config link` chala kar client_id apne app se jodein,
+# phir `shopify app deploy` se scopes + webhooks Shopify par push karein.
+
+client_id = "YOUR_SHOPIFY_API_KEY"
+name = "Discount Manager"
+# Frontend (Vercel) ka URL — Shopify admin isi ko iframe mein kholega
+application_url = "https://YOUR-FRONTEND-DOMAIN.vercel.app"
+embedded = true
+
+[build]
+automatically_update_urls_on_dev = false
+
+[access_scopes]
+# Shopify managed installation: install par yahi scopes maange jaate hain
+# read_customers: customer segments / specific customers wali eligibility ke liye
+scopes = "read_discounts,write_discounts,read_orders,read_products,read_customers"
+
+[auth]
+# Token exchange use hota hai, isliye OAuth callback ki zaroorat nahi
+redirect_urls = [ "https://YOUR-FRONTEND-DOMAIN.vercel.app/auth/callback" ]
+
+[webhooks]
+api_version = "2026-10"
+
+  [[webhooks.subscriptions]]
+  topics = [ "app/uninstalled" ]
+  uri = "https://YOUR-BACKEND-DOMAIN/api/webhooks/shopify/app/uninstalled"
+
+  [[webhooks.subscriptions]]
+  topics = [ "orders/create" ]
+  uri = "https://YOUR-BACKEND-DOMAIN/api/webhooks/shopify/orders/create"
+
+  # Refund / edit / cancel ke baad revenue sahi rahe
+  [[webhooks.subscriptions]]
+  topics = [ "orders/updated" ]
+  uri = "https://YOUR-BACKEND-DOMAIN/api/webhooks/shopify/orders/updated"
+
+  [[webhooks.subscriptions]]
+  topics = [ "orders/cancelled" ]
+  uri = "https://YOUR-BACKEND-DOMAIN/api/webhooks/shopify/orders/cancelled"
+
+  # Shopify admin mein seedha kiye gaye campaign discount changes detect karne ke liye
+  [[webhooks.subscriptions]]
+  topics = [ "discounts/update" ]
+  uri = "https://YOUR-BACKEND-DOMAIN/api/webhooks/shopify/discounts/update"
+
+  [[webhooks.subscriptions]]
+  topics = [ "discounts/delete" ]
+  uri = "https://YOUR-BACKEND-DOMAIN/api/webhooks/shopify/discounts/delete"
+
+  # Mandatory compliance webhooks (App Store ke liye zaroori)
+  [[webhooks.subscriptions]]
+  compliance_topics = [ "customers/data_request" ]
+  uri = "https://YOUR-BACKEND-DOMAIN/api/webhooks/shopify/customers/data_request"
+
+  [[webhooks.subscriptions]]
+  compliance_topics = [ "customers/redact" ]
+  uri = "https://YOUR-BACKEND-DOMAIN/api/webhooks/shopify/customers/redact"
+
+  [[webhooks.subscriptions]]
+  compliance_topics = [ "shop/redact" ]
+  uri = "https://YOUR-BACKEND-DOMAIN/api/webhooks/shopify/shop/redact"
+
+[pos]
+embedded = false

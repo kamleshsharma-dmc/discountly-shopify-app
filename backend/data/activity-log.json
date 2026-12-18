@@ -1,0 +1,27 @@
+[
+  {
+    "time": "2026-11-27T11:56:44.287Z",
+    "id": "gid://shopify/DiscountCodeNode/1844756185460",
+    "name": "Kamlesh-123",
+    "code": "Kamlesh-123",
+    "success": true,
+    "message": "Deactivated successfully"
+  },
+  {
+    "time": "2026-11-27T10:51:20.062Z",
+    "id": "gid://shopify/DiscountCodeNode/1844738654580",
+    "name": "KAM123",
+    "code": "KAM123",
+    "success": true,
+    "message": "Deactivated successfully"
+  },
+  {
+    "time": "2026-11-27T10:50:23.035Z",
+    "id": "gid://shopify/DiscountCodeNode/1844738654580",
+    "name": "KAM123",
+    "code": "KAM123",
+    "success": true,
+    "message": "Deactivated successfully"
+  }
+  
+]

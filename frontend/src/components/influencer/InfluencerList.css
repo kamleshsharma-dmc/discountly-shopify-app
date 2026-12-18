@@ -1,0 +1,158 @@
+
+/* ========================================
+   INFLUENCER COUPON TABLE
+======================================== */
+
+.influencer-coupon-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 20px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #ffffff;
+}
+
+/* TABLE */
+
+.influencer-coupon-table {
+    width: 100%;
+    min-width: 750px;
+    border-collapse: collapse;
+    text-align: left;
+    color: #25263a;
+}
+
+/* TABLE HEADER */
+
+.influencer-coupon-table thead {
+    background: #f8f9fc;
+}
+
+.influencer-coupon-table th {
+    padding: 16px 18px;
+    color: #6b7280;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+/* TABLE BODY */
+
+.influencer-coupon-table td {
+    padding: 16px 18px;
+    font-size: 14px;
+    color: #4b5563;
+    border-bottom: 1px solid #f0f1f4;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+.influencer-coupon-table tbody tr {
+    transition: background 0.2s ease;
+}
+
+.influencer-coupon-table tbody tr:hover {
+    background: #f9faff;
+}
+
+.influencer-coupon-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* SERIAL NUMBER */
+
+.influencer-coupon-table td:first-child {
+    color: #8b8d98;
+    font-weight: 500;
+}
+
+/* COUPON CODE */
+
+
+
+/* STATUS BADGES */
+
+.influencer-coupon-table .coupon-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 75px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+.influencer-coupon-table .coupon-status.active {
+    background: #e8f7ee;
+    color: #16834a;
+}
+
+.influencer-coupon-table .coupon-status.inactive {
+    background: #f1f2f4;
+    color: #6b7280;
+}
+
+.influencer-coupon-table .coupon-status.expired {
+    background: #fff0ed;
+    color: #d04432;
+}
+
+.influencer-coupon-table .coupon-status.disabled {
+    background: #fff5e5;
+    color: #b7791f;
+}
+
+/* LOADING / EMPTY MESSAGE */
+
+.influencer-coupon-message {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 180px;
+    padding: 25px;
+    color: #777b87;
+    font-size: 14px;
+    text-align: center;
+}
+
+/* SCROLLBAR */
+
+.influencer-coupon-table-wrapper::-webkit-scrollbar {
+    height: 7px;
+}
+
+.influencer-coupon-table-wrapper::-webkit-scrollbar-track {
+    background: #f1f2f5;
+    border-radius: 10px;
+}
+
+.influencer-coupon-table-wrapper::-webkit-scrollbar-thumb {
+    background: #c8cbd4;
+    border-radius: 10px;
+}
+
+.influencer-coupon-table-wrapper::-webkit-scrollbar-thumb:hover {
+    background: #999eaa;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+    .influencer-coupon-table-wrapper {
+        margin-top: 15px;
+        border-radius: 8px;
+    }
+
+    .influencer-coupon-table th,
+    .influencer-coupon-table td {
+        padding: 13px 14px;
+        font-size: 13px;
+    }
+
+    .influencer-coupon-table .influencer-coupon-code {
+        font-size: 12px;
+    }
+}

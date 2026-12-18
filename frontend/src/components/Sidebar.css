@@ -1,0 +1,394 @@
+
+/* ========================================
+   ADMIN SIDEBAR
+======================================== */
+
+.admin-sidebar {
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+
+    display: flex;
+    flex: 0 0 252px;
+    flex-direction: column;
+
+    width: 252px;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    max-height: 100vh;
+    max-height: 100dvh;
+
+    box-sizing: border-box;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    padding: 28px 16px 18px;
+
+    color: var(--admin-text-secondary);
+    border-right: 1px solid var(--admin-border);
+    background: var(--admin-surface);
+
+    transition:
+        color 180ms ease,
+        background 180ms ease,
+        border-color 180ms ease;
+}
+
+/* Scrollbar */
+
+.admin-sidebar::-webkit-scrollbar {
+    width: 5px;
+}
+
+.admin-sidebar::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    background: var(--admin-border);
+}
+
+.admin-sidebar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* ========================================
+   SIDEBAR BRAND
+======================================== */
+
+.sidebar-brand {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 12px;
+
+    padding: 0 10px 32px;
+
+    color: inherit;
+    text-decoration: none;
+}
+
+.sidebar-brand-mark {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+
+    width: 42px;
+    height: 42px;
+
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 13px;
+
+    color: #fff;
+    background: linear-gradient(145deg, #8174ef, #5b4dcc);
+    box-shadow: 0 8px 18px rgba(67, 55, 170, 0.3);
+
+    font-size: 13px;
+    font-weight: 850;
+    letter-spacing: 0.2px;
+}
+
+.sidebar-brand > span:last-child {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+}
+
+.sidebar-brand strong {
+    color: var(--admin-text);
+    font-size: 15px;
+    letter-spacing: 0.1px;
+}
+
+.sidebar-brand small {
+    color: var(--admin-text-muted);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.25px;
+}
+
+/* ========================================
+   SIDEBAR NAVIGATION
+======================================== */
+
+.sidebar-navigation {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.sidebar-link {
+    position: relative;
+
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 12px;
+
+    width: 100%;
+    min-height: 45px;
+
+    box-sizing: border-box;
+    border: 0;
+    border-radius: 10px;
+    padding: 0 12px;
+
+    color: var(--admin-text-secondary);
+    background: transparent;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    text-decoration: none;
+    text-align: left;
+
+    cursor: pointer;
+
+    transition:
+        color 150ms ease,
+        background 150ms ease;
+}
+
+.sidebar-link:hover {
+    color: var(--admin-accent-text);
+    background: var(--admin-surface-muted);
+}
+
+.sidebar-link.is-active {
+    color: var(--admin-accent-text);
+    background: var(--admin-accent-soft);
+}
+
+.sidebar-link:focus-visible {
+    outline: 2px solid var(--admin-accent);
+    outline-offset: 2px;
+}
+
+/* ========================================
+   NAVIGATION ICON
+======================================== */
+
+.sidebar-link-icon {
+    display: grid;
+    flex: 0 0 23px;
+    place-items: center;
+
+    width: 23px;
+
+    color: var(--admin-text-muted);
+
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.sidebar-link.is-active .sidebar-link-icon {
+    color: var(--admin-accent);
+}
+
+/* ========================================
+   ACTIVE INDICATOR
+======================================== */
+
+.sidebar-active-mark {
+    position: absolute;
+    top: 11px;
+    right: 0;
+    bottom: 11px;
+
+    width: 3px;
+
+    border-radius: 3px 0 0 3px;
+    background: var(--admin-accent);
+}
+
+/* ========================================
+   SIDEBAR GROUP
+======================================== */
+
+.sidebar-group {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.sidebar-group-toggle {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: var(--admin-text-secondary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: normal;
+  letter-spacing: normal;
+  text-align: left;
+  cursor: pointer;
+  appearance: none;
+}
+
+.sidebar-group-toggle .sidebar-link-text {
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.sidebar-group-toggle:focus-visible {
+    outline: 2px solid var(--admin-accent);
+    outline-offset: 2px;
+}
+
+/* ========================================
+   GROUP CHEVRON
+======================================== */
+
+.sidebar-group-chevron {
+    flex-shrink: 0;
+    margin-left: auto;
+
+    color: var(--admin-text-muted);
+
+    transition: transform 180ms ease;
+}
+
+.sidebar-group-chevron.is-expanded {
+    transform: rotate(180deg);
+}
+
+/* ========================================
+   SUBMENU
+======================================== */
+
+.sidebar-submenu {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: 2px;
+
+    margin: 3px 0 5px 22px;
+    padding-left: 10px;
+
+    border-left: 1px solid var(--admin-border);
+
+    animation: sidebarSubmenuIn 160ms ease-out;
+}
+
+.sidebar-sublink {
+    min-height: 36px;
+    padding-top: 0;
+    padding-bottom: 0;
+
+    border-radius: 8px;
+
+    color: var(--admin-text-secondary);
+
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.sidebar-sublink .sidebar-link-icon {
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    opacity: 0.85;
+}
+
+.sidebar-sublink:hover {
+    color: var(--admin-text);
+    background: var(--admin-surface-muted);
+}
+
+.sidebar-sublink.is-active {
+    color: var(--admin-accent-text);
+    background: var(--admin-accent-soft);
+}
+
+/* ========================================
+   SUBMENU ANIMATION
+======================================== */
+
+@keyframes sidebarSubmenuIn {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ========================================
+   TABLET & MOBILE — off-canvas drawer
+   (TopMenu ka hamburger button kholta hai)
+======================================== */
+
+@media (max-width: 1024px) {
+    .admin-sidebar-wrapper {
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 60;
+        width: min(280px, 86vw);
+        transform: translateX(-100%);
+        visibility: hidden;
+        transition: transform 220ms ease, visibility 0s linear 220ms;
+    }
+
+    .admin-sidebar-wrapper.is-open {
+        transform: translateX(0);
+        visibility: visible;
+        transition: transform 220ms ease, visibility 0s;
+        box-shadow: 0 18px 48px rgba(15, 18, 38, 0.28);
+    }
+
+    .admin-sidebar {
+        position: relative;
+        width: 100%;
+        flex-basis: auto;
+        height: 100vh;
+        height: 100dvh;
+        padding: 20px 14px 18px;
+    }
+
+    .sidebar-brand {
+        padding: 0 8px 22px;
+    }
+
+    .sidebar-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 55;
+        background: rgba(15, 18, 38, 0.45);
+        animation: sidebarOverlayIn 180ms ease;
+    }
+}
+
+@keyframes sidebarOverlayIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* ========================================
+   REDUCED MOTION
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-sidebar,
+    .admin-sidebar-wrapper,
+    .sidebar-link,
+    .sidebar-group-chevron {
+        transition: none;
+    }
+
+    .sidebar-submenu,
+    .sidebar-overlay {
+        animation: none;
+    }
+}

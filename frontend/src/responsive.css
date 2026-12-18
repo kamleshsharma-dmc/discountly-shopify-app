@@ -1,0 +1,270 @@
+/* ========================================
+   RESPONSIVE — poore admin app ke shared rules
+   main.jsx mein sabse aakhir mein import hota hai,
+   taaki yeh page CSS ko override kar sake.
+   Breakpoints: 1024 (tablet / drawer), 760 (small tablet), 600 (phone)
+======================================== */
+
+/* Long text / media kabhi page se bahar na jaye */
+.admin-main {
+  min-width: 0;
+}
+
+.admin-page img,
+.admin-page svg,
+.admin-page canvas,
+.admin-page video {
+  max-width: 100%;
+}
+
+/* ----------------------------------------
+   TOP MENU + HAMBURGER
+---------------------------------------- */
+
+.top-menu-start {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+.top-menu-heading {
+  min-width: 0;
+}
+
+.top-menu-heading strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.top-menu-hamburger {
+  display: none;
+  flex: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  width: 40px;
+  height: 40px;
+  padding: 0 11px;
+  border: 1px solid var(--admin-border-strong);
+  border-radius: 10px;
+  background: var(--admin-surface-raised);
+  cursor: pointer;
+}
+
+.top-menu-hamburger span {
+  display: block;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--admin-text);
+}
+
+.top-menu-hamburger:hover {
+  border-color: var(--admin-accent-border);
+  background: var(--admin-surface-muted);
+}
+
+.top-menu-hamburger:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--admin-accent-soft);
+}
+
+@media (max-width: 1024px) {
+  .top-menu-hamburger {
+    display: inline-flex;
+  }
+
+  .admin-top-menu {
+    min-height: 66px;
+    padding: 0 20px;
+    gap: 12px;
+  }
+
+  .top-menu-actions {
+    flex: none;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-top-menu {
+    min-height: 60px;
+    padding: 0 12px;
+  }
+
+  .top-menu-heading strong {
+    font-size: 15px;
+  }
+
+  .top-menu-hamburger {
+    width: 38px;
+    height: 38px;
+    padding: 0 10px;
+  }
+}
+
+/* ----------------------------------------
+   PLATFORM PAGES (dp-*)
+---------------------------------------- */
+
+/* Tablet / mobile: table cells wrap ho kar 5 lines na banen;
+   .dp-table-wrap horizontally scroll karta hai */
+@media (max-width: 1024px) {
+  .admin-page .dp-table td {
+    white-space: nowrap;
+  }
+}
+
+/* Toolbar: date range labels ek line mein, search kabhi overflow na kare */
+.admin-page .dp-toolbar label {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 760px) {
+  .admin-page .dp-toolbar input[type="search"] {
+    min-width: 0;
+    flex-basis: 100%;
+  }
+
+  .admin-page .dp-toolbar > select,
+  .admin-page .dp-toolbar > .dp-btn {
+    flex: 1 1 140px;
+  }
+
+  /* "Created [date] – [date]" ek poori row mein */
+  .admin-page .dp-toolbar label {
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
+  }
+
+  .admin-page .dp-toolbar label > input {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+
+  .admin-page .dp-table th,
+  .admin-page .dp-table td {
+    padding-inline: 12px;
+  }
+
+  .admin-page .dp-table-wrap {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .admin-page .dp-stat strong {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-page .dp-stats,
+  .admin-page .dp-stats.six {
+    gap: 10px;
+  }
+
+  .admin-page .dp-stat {
+    padding: 12px 14px;
+  }
+
+  .admin-page .dp-card {
+    padding: 16px;
+  }
+}
+
+/* ----------------------------------------
+   INFLUENCER LIST (cards)
+---------------------------------------- */
+
+.inf-stat {
+  font: inherit;
+  line-height: 1.35;
+}
+
+/* Tablet par buttons naam ke saath hi rahen; phone par neeche aayen */
+@media (max-width: 900px) {
+  .inf-card-top {
+    flex-wrap: nowrap;
+  }
+
+  .inf-card-actions {
+    width: auto;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 700px) {
+  .inf-card-top {
+    flex-wrap: wrap;
+    padding: 14px;
+  }
+
+  .inf-avatar {
+    width: 44px;
+    height: 44px;
+    font-size: 15px;
+  }
+
+  .inf-card-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .inf-card-actions > button {
+    flex: 1 1 auto;
+  }
+
+  .inf-stat {
+    padding: 10px 14px;
+  }
+}
+
+/* ----------------------------------------
+   GENERIC: header rows, modals, forms
+---------------------------------------- */
+
+@media (max-width: 600px) {
+  /* Header ke buttons poori width le */
+  .influencer-header-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .influencer-header-actions > button {
+    width: 100%;
+    padding-inline: 8px;
+  }
+
+  /* iOS par input focus pe zoom na ho */
+  .admin-page input:not([type="checkbox"]):not([type="radio"]),
+  .admin-page select,
+  .admin-page textarea {
+    font-size: 16px;
+  }
+
+  .inf-searchbar input {
+    font-size: 16px;
+  }
+
+  /* Date picker native khulta hai (zoom nahi hota) — chhota rakho taaki range ek line mein aaye */
+  .admin-page input[type="date"],
+  .admin-page input[type="datetime-local"] {
+    font-size: 14px;
+    padding-inline: 8px;
+  }
+
+  .admin-page .dp-toolbar label {
+    flex-wrap: wrap;
+  }
+
+  .admin-page .dp-toolbar label > input {
+    flex: 1 1 120px;
+  }
+}
