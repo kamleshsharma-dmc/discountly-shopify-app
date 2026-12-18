@@ -1,0 +1,1 @@
+# discountly-shopify-app
