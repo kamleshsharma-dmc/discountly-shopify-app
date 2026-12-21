@@ -29,7 +29,6 @@ export default function CampaignDashboard() {
     <section className="dp-page" style={{ marginBottom: 24 }}>
       <div className="dp-page-header">
         <div><h2>Campaign overview</h2><p>All amounts in {currency}. Totals reconcile with the order records in Reports.</p></div>
-        <div className="dp-actions"><Link className="dp-btn primary" to="/campaigns/new">+ Create campaign</Link></div>
       </div>
       <div className="dp-card">
         <div className="dp-toolbar" style={{ margin: 0 }}>
