@@ -4,7 +4,7 @@ import {
   markShopUninstalled as markShopUninstalledInDb,
   deleteShopAndData,
 } from "../db/repositories/shops.js";
-import { getShopifyConfig, getPrivateAppConfig, isValidShop } from "./shopifyConfig.js";
+import { getShopifyConfig, isValidShop } from "./shopifyConfig.js";
 
 // Expiring offline access tokens (public apps ke liye zaroori).
 // Install par App Bridge ke ID token ko "token exchange" se offline token mein badalte hain,
@@ -131,14 +131,16 @@ export async function findTokenRecord(shop) {
  * token na ho ya refresh fail ho jaye.
  */
 export async function getOfflineAccessToken(shop, { idToken } = {}) {
-  // Private app: .env ka Admin API token hi use hota hai
-  const privateApp = getPrivateAppConfig();
-  if (privateApp.accessToken && shop === privateApp.shop) return privateApp.accessToken;
-
   let record = await findTokenRecord(shop);
 
   if (!record) {
     if (!idToken) throw new ShopNotAuthorizedError(shop);
+    record = await exchangeIdToken(shop, idToken);
+    return record.accessToken;
+  }
+
+  // Purane private app ka token (bina expiry): merchant ke app kholte hi is app ke token se badlo
+  if (record.expiresAt === null && idToken) {
     record = await exchangeIdToken(shop, idToken);
     return record.accessToken;
   }
@@ -165,16 +167,6 @@ export async function getOfflineAccessToken(shop, { idToken } = {}) {
 
 export async function markShopUninstalled(shop) {
   await markShopUninstalledInDb(shop);
-}
-
-/**
- * Private app ke store ki row `shops` table mein bana/update karta hai
- * (baaki saari tables ka foreign key isi par hai).
- */
-export async function ensurePrivateAppShop() {
-  const { shop, accessToken } = getPrivateAppConfig();
-  await saveShopToken(shop, { accessToken });
-  return shop;
 }
 
 // shop/redact: store aur uska saara data (CASCADE) delete

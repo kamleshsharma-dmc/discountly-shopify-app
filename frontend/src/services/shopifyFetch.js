@@ -1,40 +1,37 @@
-// Private app: login ke baad mila token har backend call ke saath bheja jata hai.
-// (Naam shopifyFetch purani files ke imports ke liye hi rakha hai.)
+// Embedded app: har backend call ke saath App Bridge ka session token bheja jata hai.
+// Token ~1 minute mein expire hota hai, isliye kahin save nahi karte; App Bridge khud cache/renew karta hai.
 
-const TOKEN_KEY = "discount_admin_token";
 export const AUTH_EXPIRED_EVENT = "discount-auth-expired";
 
-export function getAuthToken() {
-  try {
-    return localStorage.getItem(TOKEN_KEY) || "";
-  } catch {
-    return "";
-  }
-}
+const TOKEN_TIMEOUT_MS = 10000;
 
-export function setAuthToken(token) {
+async function getSessionToken() {
+  const openFromAdmin = "Open this app from your Shopify admin (Apps).";
+  if (!window.shopify?.idToken) throw new Error(openFromAdmin);
+
+  // Shopify admin ke bahar idToken() kabhi resolve nahi hota
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(openFromAdmin)), TOKEN_TIMEOUT_MS);
+  });
   try {
-    if (token) localStorage.setItem(TOKEN_KEY, token);
-    else localStorage.removeItem(TOKEN_KEY);
-  } catch {
-    // localStorage band ho to kuch nahi kar sakte
+    return await Promise.race([window.shopify.idToken(), timeout]);
+  } finally {
+    clearTimeout(timer);
   }
 }
 
 export async function shopifyFetch(url, options = {}) {
-  // eslint-disable-next-line no-unused-vars
-  const { credentials, ...rest } = options;
-  const headers = new Headers(rest.headers || {});
-  const token = getAuthToken();
-  if (token) headers.set("Authorization", `Bearer ${token}`);
+  const send = async () => {
+    const headers = new Headers(options.headers || {});
+    headers.set("Authorization", `Bearer ${await getSessionToken()}`);
+    return fetch(url, { ...options, headers });
+  };
 
-  const response = await fetch(url, { ...rest, headers });
-
-  // Token expire / invalid: login screen par bhejo
-  if (response.status === 401 && token) {
-    setAuthToken("");
-    window.dispatchEvent(new Event(AUTH_EXPIRED_EVENT));
-  }
+  let response = await send();
+  // Token raaste mein expire ho gaya ho to naye token se ek baar phir
+  if (response.status === 401) response = await send();
+  if (response.status === 401) window.dispatchEvent(new Event(AUTH_EXPIRED_EVENT));
 
   return response;
 }

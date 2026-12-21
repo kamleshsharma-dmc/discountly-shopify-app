@@ -1,9 +1,9 @@
 import { importPastOrders } from "./orderAttributionService.js";
-import { getPrivateAppConfig } from "../lib/shopifyConfig.js";
+import { listActiveShops } from "../db/repositories/shops.js";
 import { runWithShop } from "../lib/tenantContext.js";
 
 /**
- * Private app: Shopify webhooks is server tak pahunchein ya na pahunchein (localhost, purana webhook URL),
+ * Har installed store ke liye: Shopify webhooks is server tak pahunchein ya na pahunchein (localhost, purana webhook URL),
  * coupon wale orders har kuch minute mein Shopify se khud sync ho jaate hain.
  *  - Startup par: pichhle 60 din ke orders (jo chhoot gaye hon)
  *  - Phir har ORDER_SYNC_INTERVAL_MINUTES (default 5) par: pichhle kuch ghanton mein bane / badle orders
@@ -19,16 +19,22 @@ export function startOrderSync() {
     return;
   }
 
-  const { shop } = getPrivateAppConfig();
   let running = false;
 
   const sync = async (options) => {
     if (running) return;
     running = true;
     try {
-      const result = await runWithShop(shop, () => importPastOrders(shop, options));
-      if (result.matched) {
-        console.log(`Order sync: ${result.matched} coupon order(s) updated (scanned ${result.scanned}).`);
+      for (const shop of await listActiveShops()) {
+        // Ek store ka error baaki stores ka sync na roke
+        try {
+          const result = await runWithShop(shop, () => importPastOrders(shop, options));
+          if (result.matched) {
+            console.log(`Order sync ${shop}: ${result.matched} coupon order(s) updated (scanned ${result.scanned}).`);
+          }
+        } catch (error) {
+          console.error(`Order sync failed for ${shop}:`, error.message);
+        }
       }
     } catch (error) {
       console.error("Order sync failed:", error.message);

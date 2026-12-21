@@ -1,4 +1,4 @@
-import { getAuthToken, setAuthToken, shopifyFetch } from "./shopifyFetch";
+import { shopifyFetch } from "./shopifyFetch";
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, "");
 
 function apiUrl(path) {
@@ -34,31 +34,8 @@ async function request(path, options = {}) {
   return data;
 }
 
-export async function checkAdminSessionApi() {
-  if (!getAuthToken()) {
-    const error = new Error("");
-    error.status = 401;
-    throw error;
-  }
+export async function checkSessionApi() {
   return request("auth/session");
-}
-
-export async function loginAdminApi(username, password) {
-  const data = await request("auth/login", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ username, password }),
-  });
-  setAuthToken(data.token);
-  return data;
-}
-
-export async function logoutAdminApi() {
-  try {
-    await request("auth/logout", { method: "POST" });
-  } finally {
-    setAuthToken("");
-  }
 }
 
 export async function fetchDiscountsApi() {

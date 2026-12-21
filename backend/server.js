@@ -3,8 +3,7 @@ import express from "express";
 import cors from "cors";
 import authRoutes from "./routes/authRoutes.js";
 import discountRoutes from "./routes/discountRoutes.js";
-import { requireAdminSession } from "./middleware/adminAuth.js";
-import { ensurePrivateAppShop } from "./lib/shopifyTokens.js";
+import { requireShopifySession } from "./middleware/shopifySession.js";
 import { connectDB } from "./db/pool.js";
 import { runMigrations } from "./db/migrate.js";
 import analyticsRoutes from "./routes/analyticsRoutes.js";
@@ -15,7 +14,7 @@ import shopifyWebhookRoutes from "./routes/shopifyWebhookRoutes.js";
 import influencerReportRoutes from "./routes/influencerReportRoutes.js";
 import collectionRoutes from "./routes/collectionRoutes.js";
 import { assertShopifyConfig } from "./lib/shopifyConfig.js";
-import { loadStaff } from "./middleware/roles.js";
+import { loadStaff, requireWriteAccess } from "./middleware/roles.js";
 import { startJobWorker } from "./services/jobService.js";
 import { startOrderSync } from "./services/orderSyncService.js";
 import {
@@ -66,30 +65,30 @@ app.use(express.static("public"));
 // Render health check path: /health
 app.get("/health", (req, res) => res.json({ ok: true }));
 
-app.use("/api/auth", authRoutes);
-
 // Influencer portal: public, token-based (Shopify session nahi chahiye)
 app.use("/api/portal", portalRouter);
 
-// Neeche ke saare routes admin login (.env ADMIN_USER / ADMIN_PASSWORD) se protected hain.
-// requireAdminSession req.shop (= SHOPIFY_STORE) set karta hai aur har DB query / Shopify call
-// apne aap usi store par scope hoti hai.
-// Campaign platform (blueprint): campaigns -> influencers -> codes -> performance
-const staff = [requireAdminSession, loadStaff];
-app.use("/api/campaigns", ...staff, campaignRouter);
-app.use("/api/codes", ...staff, codeRouter);
-app.use("/api/jobs", ...staff, jobRouter);
-app.use("/api/reports", ...staff, reportRouter);
-app.use("/api/platform", ...staff, adminRouter);
-app.use("/api/influencers", ...staff, influencerExtraRouter);
+// Neeche ke saare routes Shopify session token (App Bridge) se protected hain.
+// requireShopifySession req.shop set karta hai aur har DB query / Shopify call
+// apne aap usi store par scope hoti hai. loadStaff staff ka role laata hai.
+app.use("/api", requireShopifySession, loadStaff);
+app.use("/api/auth", authRoutes);
 
-app.use("/api/analytics", requireAdminSession, analyticsRoutes);
-app.use("/api/influencers", requireAdminSession, influencerRoutes);
-app.use("/api/influencer-coupons", requireAdminSession, influencerCouponRoutes);
-app.use("/api/discount-creation", requireAdminSession, createDiscountRoutes);
-app.use("/api/influencer-reports", requireAdminSession, influencerReportRoutes);
-app.use("/api/collections", requireAdminSession, collectionRoutes);
-app.use("/api", requireAdminSession, discountRoutes);
+// Campaign platform (blueprint): campaigns -> influencers -> codes -> performance
+app.use("/api/campaigns", campaignRouter);
+app.use("/api/codes", codeRouter);
+app.use("/api/jobs", jobRouter);
+app.use("/api/reports", reportRouter);
+app.use("/api/platform", adminRouter);
+app.use("/api/influencers", influencerExtraRouter);
+
+app.use("/api/analytics", analyticsRoutes);
+app.use("/api/influencers", requireWriteAccess, influencerRoutes);
+app.use("/api/influencer-coupons", requireWriteAccess, influencerCouponRoutes);
+app.use("/api/discount-creation", requireWriteAccess, createDiscountRoutes);
+app.use("/api/influencer-reports", influencerReportRoutes);
+app.use("/api/collections", collectionRoutes);
+app.use("/api", discountRoutes);
 
 // Common error handler
 app.use((err, req, res, next) => {
@@ -104,8 +103,6 @@ async function startServer() {
     await connectDB();
     // Naye tables / columns apne aap ban jaate hain (pehle se bane hon to skip)
     await runMigrations();
-    // Private app ka store (SHOPIFY_STORE) shops table mein ho
-    await ensurePrivateAppShop();
 
     app.listen(PORT, () => {
       console.log(`Server running at http://localhost:${PORT}`);

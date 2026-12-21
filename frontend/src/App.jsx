@@ -18,9 +18,7 @@ import {
   fetchDiscountAnalyticsApi,
   fetchDiscountOrdersApi,
   clearActivityLogsApi,
-  checkAdminSessionApi,
-  loginAdminApi,
-  logoutAdminApi,
+  checkSessionApi,
   createDiscountApi,
 } from "./services/discountApi";
 import { AUTH_EXPIRED_EVENT } from "./services/shopifyFetch";
@@ -101,7 +99,7 @@ function RootRedirect() {
 // MAIN DASHBOARD
 // ========================================
 
-function Dashboard({ username, onLogout, onSessionExpired }) {
+function Dashboard({ username, onSessionExpired }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -868,7 +866,6 @@ const handleDiscountSubmit = async (discountType, payload) => {
       onThemeToggle={() =>
         setIsDarkTheme((current) => !current)
       }
-      onLogout={onLogout}
     >
       <Routes>
         {/* DASHBOARD */}
@@ -1047,84 +1044,28 @@ const handleDiscountSubmit = async (discountType, payload) => {
 }
 
 // ========================================
-// LOGIN SCREEN
-// (Private app: backend .env ke ADMIN_USER / ADMIN_PASSWORD se login)
+// CONNECTION ERROR
+// (Login Shopify admin karta hai; yahan sirf error + reload)
 // ========================================
 
-function LoginScreen({ error, onLogin }) {
-  const [loginUsername, setLoginUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [formError, setFormError] = useState("");
-
-  const shownError = formError || error;
-
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    setFormError("");
-    setSubmitting(true);
-    try {
-      await onLogin(loginUsername.trim(), password);
-    } catch (err) {
-      setFormError(err.message || "Login failed.");
-      setPassword("");
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
+function ConnectionError({ error }) {
   return (
     <main className="auth-page">
-      <form className="auth-card" onSubmit={handleSubmit}>
-        <div className="auth-mark" aria-hidden="true">
-          DM
+      <div className="auth-card">
+        <h1>Unable to open the app</h1>
+
+        <div className="auth-error" role="alert">
+          {error || "Open this app from your Shopify admin."}
         </div>
-
-        <span className="auth-eyebrow">
-          Discount workspace
-        </span>
-
-        <h1>Sign in</h1>
-
-        <p>Enter your admin username and password.</p>
-
-        <label className="auth-field">
-          <span>Username</span>
-          <input
-            type="text"
-            autoComplete="username"
-            value={loginUsername}
-            onChange={(e) => setLoginUsername(e.target.value)}
-            required
-            autoFocus
-          />
-        </label>
-
-        <label className="auth-field">
-          <span>Password</span>
-          <input
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-        </label>
-
-        {shownError && (
-          <div className="auth-error" role="alert">
-            {shownError}
-          </div>
-        )}
 
         <button
           className="auth-submit"
-          type="submit"
-          disabled={submitting || !loginUsername.trim() || !password}
+          type="button"
+          onClick={() => window.location.reload()}
         >
-          {submitting ? "Signing in..." : "Sign in"}
+          Reload
         </button>
-      </form>
+      </div>
     </main>
   );
 }
@@ -1146,23 +1087,22 @@ function AppContent() {
   const [authError, setAuthError] = useState("");
 
   // ========================================
-  // CHECK LOGIN SESSION
-  // (localStorage ka token backend par verify hota hai)
+  // CHECK SHOPIFY SESSION
+  // (App Bridge ka session token backend par verify hota hai)
   // ========================================
 
   useEffect(() => {
     let cancelled = false;
 
-    checkAdminSessionApi()
+    checkSessionApi()
       .then((session) => {
         if (!cancelled) {
-          setUsername(session.username || session.shop || "");
+          setUsername(session.shop || "");
           setIsAuthenticated(true);
         }
       })
       .catch((err) => {
-        // 401 = abhi login nahi hai; baaki errors dikhao
-        if (!cancelled && err.status !== 401) {
+        if (!cancelled) {
           setAuthError(err.message);
         }
       })
@@ -1182,38 +1122,16 @@ function AppContent() {
   // ========================================
 
   const handleSessionExpired = useCallback(() => {
-    setAuthError("Your session has expired. Please sign in again.");
+    setAuthError("Your session has expired. Please reload the app.");
     setIsAuthenticated(false);
   }, []);
 
-  // Kisi bhi API par 401 aaye to login screen
+  // Kisi bhi API par 401 aaye to reload screen
   useEffect(() => {
     window.addEventListener(AUTH_EXPIRED_EVENT, handleSessionExpired);
     return () =>
       window.removeEventListener(AUTH_EXPIRED_EVENT, handleSessionExpired);
   }, [handleSessionExpired]);
-
-  // ========================================
-  // LOGIN / LOGOUT
-  // ========================================
-
-  const handleLogin = useCallback(async (loginUsername, password) => {
-    const session = await loginAdminApi(loginUsername, password);
-    setUsername(session.username || "");
-    setAuthError("");
-    setIsAuthenticated(true);
-  }, []);
-
-  const handleLogout = useCallback(async () => {
-    try {
-      await logoutAdminApi();
-    } catch {
-      // token local se hat chuka hai, bas login screen dikhao
-    }
-    setAuthError("");
-    setUsername("");
-    setIsAuthenticated(false);
-  }, []);
 
   // ========================================
   // SESSION LOADING
@@ -1235,7 +1153,7 @@ function AppContent() {
   // ========================================
 
   if (!isAuthenticated) {
-    return <LoginScreen error={authError} onLogin={handleLogin} />;
+    return <ConnectionError error={authError} />;
   }
 
   // ========================================
@@ -1253,7 +1171,6 @@ function AppContent() {
   return (
     <Dashboard
       username={username}
-      onLogout={handleLogout}
       onSessionExpired={handleSessionExpired}
     />
   );

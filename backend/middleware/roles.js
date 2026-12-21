@@ -16,12 +16,12 @@ export async function loadStaff(req, res, next) {
     const userId = String(req.shopifyUserId || "unknown");
     let user = (await query("SELECT * FROM app_users WHERE shop = $1 AND shopify_user_id = $2", [shop, userId])).rows[0];
     if (!user) {
-      const { n } = (await query("SELECT count(*)::int AS n FROM app_users WHERE shop = $1", [shop])).rows[0];
+      // "admin:..." = purane username/password login ki row, asli Shopify staff nahi
+      const { n } = (await query("SELECT count(*)::int AS n FROM app_users WHERE shop = $1 AND shopify_user_id NOT LIKE 'admin:%'", [shop])).rows[0];
       user = (await query(
         `INSERT INTO app_users (shop, shopify_user_id, role) VALUES ($1, $2, $3)
          ON CONFLICT (shop, shopify_user_id) DO UPDATE SET last_seen_at = now() RETURNING *`,
-        // .env wala admin login hamesha owner hota hai
-        [shop, userId, n === 0 || req.adminUsername ? "owner" : "manager"]
+        [shop, userId, n === 0 ? "owner" : "manager"]
       )).rows[0];
     } else {
       query("UPDATE app_users SET last_seen_at = now() WHERE id = $1", [user.id]).catch(() => {});
@@ -51,6 +51,13 @@ export function requireRole(min) {
     if (RANK[req.staff?.role] >= RANK[min]) return next();
     return res.status(403).json({ success: false, message: `This action needs the "${min}" role or higher. Ask an admin in Settings → Users & permissions.` });
   };
+}
+
+// Purane routes (discounts, influencers, coupons): viewer sirf dekh sakta hai
+const managerOnly = requireRole("manager");
+export function requireWriteAccess(req, res, next) {
+  if (req.method === "GET" || req.method === "HEAD") return next();
+  return managerOnly(req, res, next);
 }
 
 export const actorOf = (req) => req.staff?.label || "System";

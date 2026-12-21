@@ -1,10 +1,10 @@
 import { getShopifyConfig } from "./shopifyConfig.js";
-import { getOfflineAccessToken } from "./shopifyTokens.js";
+import { exchangeIdToken, getOfflineAccessToken } from "./shopifyTokens.js";
 import { getTenantStore, requireCurrentShop } from "./tenantContext.js";
 
 /**
  * Current request ke shop ke liye GraphQL endpoint + access token.
- * Saari services isi ka use karti hain (pehle yeh .env ke SHOPIFY_STORE/SHOPIFY_ADMIN_TOKEN se aata tha).
+ * Saari services isi ka use karti hain.
  */
 export async function getShopifyContext(shopOverride) {
   const shop = shopOverride || requireCurrentShop();
@@ -47,7 +47,10 @@ function throttleWait(cost) {
  * - validation (userErrors) caller khud check karta hai — woh retry nahi hote
  */
 export async function shopifyGraphQL(query, variables = {}, { shop, maxRetries = 5 } = {}) {
-  const { endpoint, accessToken } = await getShopifyContext(shop);
+  const context = await getShopifyContext(shop);
+  const { endpoint } = context;
+  let { accessToken } = context;
+  let reauthorized = false;
 
   for (let attempt = 1; ; attempt += 1) {
     let response;
@@ -63,6 +66,14 @@ export async function shopifyGraphQL(query, variables = {}, { shop, maxRetries =
     } catch (error) {
       if (attempt <= maxRetries) { await sleep(backoff(attempt)); continue; }
       throw new ShopifyApiError(`Network error talking to Shopify: ${error.message}`, { retryable: true });
+    }
+
+    // Saved token ab valid nahi (jaise app reinstall hui): session token se ek baar naya lo
+    const idToken = getTenantStore()?.idToken;
+    if (response.status === 401 && idToken && !reauthorized) {
+      reauthorized = true;
+      accessToken = (await exchangeIdToken(context.shop, idToken)).accessToken;
+      continue;
     }
 
     if (response.status === 429 || response.status >= 500) {

@@ -11,6 +11,10 @@ export default defineConfig(({ mode }) => {
     throw new Error("VITE_API_BASE_URL must be set in frontend/.env.");
   }
 
+  if (!env.VITE_SHOPIFY_API_KEY) {
+    throw new Error("VITE_SHOPIFY_API_KEY (Shopify app ka Client ID) must be set.");
+  }
+
   return {
     plugins: [react()],
     // Do pages: admin app (index.html) + public influencer portal (portal.html, App Bridge ke bina)

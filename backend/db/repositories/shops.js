@@ -26,6 +26,13 @@ export async function findActiveShop(shop) {
   return mapShop(rows[0]);
 }
 
+export async function listActiveShops() {
+  const { rows } = await query(
+    "SELECT shop FROM shops WHERE uninstalled_at IS NULL AND access_token IS NOT NULL ORDER BY shop"
+  );
+  return rows.map((row) => row.shop);
+}
+
 export async function saveShopToken(shop, token) {
   const { rows } = await query(
     `INSERT INTO shops (shop, access_token, scope, expires_at, refresh_token,
