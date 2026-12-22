@@ -1,8 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { api, platformApi } from "../../services/platformApi";
-import ImportInfluencersModal from "../influencer/ImportInfluencersModal";
-import { Modal } from "./ui";
-import { influencerSchema } from "../validations/influencerSchema";
+import { platformApi } from "../../services/platformApi";
 
 const COMMISSION = [
   { value: "none", label: "No commission" },
@@ -36,17 +33,16 @@ export default function InfluencerSelector({ value, onChange, excludeIds = [], c
     (defaults?.commissionType && defaults.commissionType !== "none") || value.some((v) => v.commissionType && v.commissionType !== "none")
   );
   const rowDef = withCommission ? def : NO_COMMISSION;
-  const [adding, setAdding] = useState(false);
-  const [importing, setImporting] = useState(false);
-  const [form, setForm] = useState({ name: "", email: "", contactNumber: "", platform: "Instagram", handle: "" });
-  const [formError, setFormError] = useState("");
 
-  async function load() {
-    setLoading(true);
-    try { setList((await platformApi.influencers()).influencers || []); } catch { setList([]); }
-    setLoading(false);
-  }
-  useEffect(() => { load(); }, []);
+  // loading pehle se true hai; list ek baar load hoti hai
+  useEffect(() => {
+    let alive = true;
+    platformApi.influencers()
+      .then((d) => d.influencers || [])
+      .catch(() => [])
+      .then((items) => { if (alive) { setList(items); setLoading(false); } });
+    return () => { alive = false; };
+  }, []);
 
   const selectedIds = value.map((v) => v.influencerId);
   const visible = useMemo(() => {
@@ -79,29 +75,12 @@ export default function InfluencerSelector({ value, onChange, excludeIds = [], c
   }
   const update = (id, patch) => onChange(value.map((v) => (v.influencerId === id ? { ...v, ...patch } : v)));
 
-  async function addNew() {
-    const parsed = influencerSchema.safeParse(form);
-    if (!parsed.success) { setFormError(parsed.error.issues[0].message); return; }
-    try {
-      const out = await api("influencers", { method: "POST", body: parsed.data });
-      await load();
-      onChange([...value, { influencerId: out.influencer._id, ...rowDef }]);
-      setAdding(false);
-      setForm({ name: "", email: "", contactNumber: "", platform: "Instagram", handle: "" });
-      setFormError("");
-    } catch (e) {
-      setFormError(e.data?.errors ? Object.values(e.data.errors).join(" ") : e.message);
-    }
-  }
-
   return (
     <div className="dp-page" style={{ gap: 14 }}>
       <div className="dp-card">
         <div className="dp-toolbar">
           <input type="search" placeholder="Search name, email, handle or platform" value={search} onChange={(e) => setSearch(e.target.value)} />
           <label className="dp-check"><input type="checkbox" checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} />Show inactive</label>
-          <button type="button" className="dp-btn" onClick={() => setImporting(true)}>Import CSV / Excel</button>
-          <button type="button" className="dp-btn soft" onClick={() => setAdding(true)}>+ New influencer</button>
         </div>
         <div className="dp-table-wrap">
           <table className="dp-table">
@@ -178,30 +157,6 @@ export default function InfluencerSelector({ value, onChange, excludeIds = [], c
           </>
         )}
       </div>
-
-      <Modal open={adding} title="Add influencer" onClose={() => setAdding(false)}
-        footer={<><button type="button" className="dp-btn" onClick={() => setAdding(false)}>Cancel</button><button type="button" className="dp-btn primary" onClick={addNew}>Add & select</button></>}>
-        {formError && <p className="dp-error-text">{formError}</p>}
-        <div className="dp-form">
-          <div className="dp-field"><label>Name</label><input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
-          <div className="dp-form-row">
-            <div className="dp-field"><label>Email</label><input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
-            <div className="dp-field"><label>Mobile</label><input value={form.contactNumber} onChange={(e) => setForm({ ...form, contactNumber: e.target.value })} /></div>
-          </div>
-          <div className="dp-form-row">
-            <div className="dp-field"><label>Platform</label>
-              <select value={form.platform} onChange={(e) => setForm({ ...form, platform: e.target.value })}>
-                {["Instagram", "YouTube", "Facebook", "X / Twitter", "Snapchat", "Blog", "Other"].map((p) => <option key={p}>{p}</option>)}
-              </select>
-            </div>
-            <div className="dp-field"><label>Handle</label><input value={form.handle} placeholder="@username" onChange={(e) => setForm({ ...form, handle: e.target.value })} /></div>
-          </div>
-        </div>
-      </Modal>
-
-      {importing && (
-        <ImportInfluencersModal existingInfluencers={list} onClose={() => setImporting(false)} onImported={() => load()} />
-      )}
     </div>
   );
 }
