@@ -5,8 +5,6 @@ import {
   Banner, DateRange, JobProgress, Modal, Stats, StatusBadge, Tabs, TrendChart, describeDiscount, fmtDate, money, num,
 } from "../ui";
 import CodesTable from "../CodesTable";
-import InfluencerSelector from "../InfluencerSelector";
-import ImportInfluencersModal from "../../influencer/ImportInfluencersModal";
 import { AuditList } from "./AuditLogPage";
 import { useStaff } from "../useStaff";
 
@@ -95,7 +93,6 @@ export default function CampaignDetail() {
         <div>
           <button type="button" className="dp-link" onClick={() => navigate("/campaigns")}>← Campaigns</button>
           <div className="dp-title-row" style={{ marginTop: 6 }}><h2>{c.name}</h2><StatusBadge status={c.status} /></div>
-          <p>{fmtDate(c.startsAt, true)} → {c.endsAt ? fmtDate(c.endsAt, true) : "no end date"} · {describeDiscount(c.discountKind, c.discountConfig, currency)}</p>
         </div>
         {canEdit && (
           <div className="dp-actions">
@@ -175,7 +172,7 @@ export default function CampaignDetail() {
         </>
       )}
 
-      {tab === "influencers" && <InfluencersTab campaign={c} codes={codes} currency={currency} canEdit={canEdit} onChanged={reload} onJob={setJobId} />}
+      {tab === "influencers" && <InfluencersTab campaign={c} codes={codes} currency={currency} canEdit={canEdit} onChanged={reload} />}
       {tab === "codes" && <CodesTable key={influencerFilter} campaignId={c.id} influencerId={influencerFilter} currency={currency} onChanged={reload} showCampaign={false} />}
       {tab === "performance" && <PerformanceTab campaign={c} currency={currency} influencerId={influencerFilter} />}
       {tab === "activity" && <div className="dp-card"><AuditList entityType="campaign" entityId={c.id} /></div>}
@@ -203,29 +200,9 @@ export default function CampaignDetail() {
   );
 }
 
-const COMMISSION_LABEL = (c, currency) => (c.commissionType === "percentage" ? `${c.commissionValue}%` : c.commissionType === "fixed_per_order" ? `${money(c.commissionValue, currency)} / order` : "—");
-
-function InfluencersTab({ campaign, codes, currency, canEdit, onChanged, onJob }) {
-  const [adding, setAdding] = useState(false);
-  const [importing, setImporting] = useState(false);
-  const [selection, setSelection] = useState([]);
-  const [busy, setBusy] = useState(false);
-  const [editing, setEditing] = useState(null);
+function InfluencersTab({ campaign, codes, currency, canEdit, onChanged }) {
   const [error, setError] = useState("");
 
-  async function add() {
-    setBusy(true);
-    try {
-      const out = await platformApi.addInfluencers(campaign.id, selection);
-      if (out.job) onJob(out.job.id);
-      setAdding(false); setSelection([]); onChanged();
-    } catch (e) { setError(e.message); }
-    setBusy(false);
-  }
-  async function saveCommission() {
-    try { await platformApi.setCommission(campaign.id, editing.id, { commissionType: editing.commissionType, commissionValue: editing.commissionValue }); setEditing(null); onChanged(); }
-    catch (e) { setError(e.message); }
-  }
   async function remove(code) {
     if (!window.confirm(`Remove ${code.influencerName} (${code.code}) from this draft campaign?`)) return;
     try { await platformApi.removeDraftCode(campaign.id, code.id); onChanged(); } catch (e) { setError(e.message); }
@@ -235,65 +212,28 @@ function InfluencersTab({ campaign, codes, currency, canEdit, onChanged, onJob }
     <div className="dp-card">
       <div className="dp-card-header">
         <h3>{codes.length} influencer(s)</h3>
-        {canEdit && campaign.status !== "completed" && (
-          <div className="dp-actions">
-            <button type="button" className="dp-btn" onClick={() => setImporting(true)}>Import CSV / Excel into campaign</button>
-            <button type="button" className="dp-btn primary" onClick={() => setAdding(true)}>+ Add influencers</button>
-          </div>
-        )}
       </div>
       {error && <p className="dp-error-text">{error}</p>}
       <div className="dp-table-wrap">
         <table className="dp-table">
-          <thead><tr><th>Influencer</th><th>Code</th><th>Status</th><th>Commission</th><th className="num">Orders</th><th className="num">Revenue</th><th className="num">Earned</th>{canEdit && <th />}</tr></thead>
+          <thead><tr><th>Influencer</th><th>Code</th><th>Status</th><th className="num">Orders</th><th className="num">Revenue</th>{canEdit && <th />}</tr></thead>
           <tbody>
-            {codes.length === 0 && <tr><td colSpan={8} className="dp-empty">No influencers yet.</td></tr>}
+            {codes.length === 0 && <tr><td colSpan={6} className="dp-empty">No influencers yet.</td></tr>}
             {codes.map((c) => (
               <tr key={c.id}>
                 <td><Link className="dp-link" to={`/influencer/${c.influencerId}`}>{c.influencerName}</Link>{c.influencerHandle && <div className="muted">@{c.influencerHandle}</div>}</td>
                 <td><code>{c.code}</code></td>
                 <td><StatusBadge status={c.status} /></td>
-                <td>{COMMISSION_LABEL(c, currency)}</td>
                 <td className="num">{num(c.orders)}</td>
                 <td className="num">{money(c.revenue, currency)}</td>
-                <td className="num">{money(c.commission, currency)}</td>
                 {canEdit && (
-                  <td><div className="dp-actions">
-                    <button type="button" className="dp-btn small" onClick={() => setEditing({ ...c })}>Commission</button>
-                    {!c.inShopify && ["Draft", "Failed"].includes(c.status) && <button type="button" className="dp-btn small danger" onClick={() => remove(c)}>Remove</button>}
-                  </div></td>
+                  <td>{!c.inShopify && ["Draft", "Failed"].includes(c.status) && <button type="button" className="dp-btn small danger" onClick={() => remove(c)}>Remove</button>}</td>
                 )}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-
-      <Modal open={adding} wide title="Add influencers" onClose={() => setAdding(false)}
-        footer={<><button type="button" className="dp-btn" onClick={() => setAdding(false)}>Cancel</button><button type="button" className="dp-btn primary" disabled={!selection.length || busy} onClick={add}>{busy ? "Adding…" : `Add ${selection.length} influencer(s)`}</button></>}>
-        <p className="dp-muted" style={{ margin: 0 }}>A unique code is generated for each new influencer{["active", "scheduled", "paused"].includes(campaign.status) ? " and added to the Shopify discount right away" : ""}.</p>
-        <InfluencerSelector value={selection} onChange={setSelection} excludeIds={codes.map((c) => c.influencerId)} currency={currency} />
-      </Modal>
-
-      {editing && (
-        <Modal open title={`Commission for ${editing.influencerName}`} onClose={() => setEditing(null)}
-          footer={<><button type="button" className="dp-btn" onClick={() => setEditing(null)}>Cancel</button><button type="button" className="dp-btn primary" onClick={saveCommission}>Save</button></>}>
-          <div className="dp-field"><label>Type</label>
-            <select value={editing.commissionType} onChange={(e) => setEditing({ ...editing, commissionType: e.target.value })}>
-              <option value="none">No commission</option><option value="percentage">% of revenue</option><option value="fixed_per_order">Fixed per order</option>
-            </select>
-          </div>
-          {editing.commissionType !== "none" && (
-            <div className="dp-field"><label>Value</label><input type="number" min="0" value={editing.commissionValue} onChange={(e) => setEditing({ ...editing, commissionValue: Number(e.target.value) })} /></div>
-          )}
-          <p className="dp-muted" style={{ margin: 0 }}>Commission is calculated on non-cancelled orders that used this code.</p>
-        </Modal>
-      )}
-
-      {importing && (
-        <ImportInfluencersModal campaignId={campaign.id} campaignName={campaign.name} existingInfluencers={[]}
-          onClose={() => setImporting(false)} onImported={(out) => { if (out?.job) onJob(out.job.id); onChanged(); }} />
-      )}
     </div>
   );
 }
