@@ -13,7 +13,7 @@ export function CodesPage() {
   return (
     <section className="dp-page">
       <div className="dp-page-header">
-        <div><h2>Discount codes</h2><p>Every influencer code across all campaigns — search, filter and act in bulk.</p></div>
+        <div><h2>Discount codes</h2></div>
       </div>
       <CodesTable key={status} initialStatus={status} currency={staff?.currency || "INR"} />
     </section>
