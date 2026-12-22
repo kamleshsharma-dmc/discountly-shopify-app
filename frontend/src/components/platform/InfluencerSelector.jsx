@@ -8,6 +8,9 @@ const COMMISSION = [
 ];
 const COMMISSION_SET = COMMISSION.filter((c) => c.value !== "none");
 const NO_COMMISSION = { commissionType: "none", commissionValue: 0 };
+// Commission section abhi UI mein chhupa hai; wapas dikhane ke liye true karo.
+// Chhupe rehne par bhi Settings ka default commission naye influencers par lagta hai.
+const SHOW_COMMISSION = false;
 
 function describeCommission(v, currency) {
   if (!v.commissionType || v.commissionType === "none") return "No commission";
@@ -23,7 +26,6 @@ export default function InfluencerSelector({ value, onChange, excludeIds = [], c
   const [list, setList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [showInactive, setShowInactive] = useState(false);
   const [def, setDef] = useState({
     commissionType: defaults?.commissionType && defaults.commissionType !== "none" ? defaults.commissionType : "percentage",
     commissionValue: defaults?.commissionValue || 0,
@@ -49,9 +51,9 @@ export default function InfluencerSelector({ value, onChange, excludeIds = [], c
     const s = search.trim().toLowerCase();
     return list
       .filter((i) => !excludeIds.includes(i._id))
-      .filter((i) => showInactive || i.status === "Active" || selectedIds.includes(i._id))
+      .filter((i) => i.status === "Active" || selectedIds.includes(i._id))
       .filter((i) => !s || [i.name, i.email, i.handle, i.platform].some((x) => String(x || "").toLowerCase().includes(s)));
-  }, [list, search, excludeIds, showInactive, selectedIds]);
+  }, [list, search, excludeIds, selectedIds]);
   const byId = new Map(list.map((i) => [i._id, i]));
 
   const toggle = (id, on) => onChange(on ? [...value, { influencerId: id, ...rowDef }] : value.filter((v) => v.influencerId !== id));
@@ -80,7 +82,6 @@ export default function InfluencerSelector({ value, onChange, excludeIds = [], c
       <div className="dp-card">
         <div className="dp-toolbar">
           <input type="search" placeholder="Search name, email, handle or platform" value={search} onChange={(e) => setSearch(e.target.value)} />
-          <label className="dp-check"><input type="checkbox" checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} />Show inactive</label>
         </div>
         <div className="dp-table-wrap">
           <table className="dp-table">
@@ -109,6 +110,7 @@ export default function InfluencerSelector({ value, onChange, excludeIds = [], c
         <p className="dp-muted" style={{ margin: "10px 0 0" }}>{value.length} selected · each selected influencer gets exactly one unique code in this campaign.</p>
       </div>
 
+      {SHOW_COMMISSION && (
       <div className="dp-card">
         <div className="dp-card-header">
           <h3>Commission</h3>
@@ -157,6 +159,7 @@ export default function InfluencerSelector({ value, onChange, excludeIds = [], c
           </>
         )}
       </div>
+      )}
     </div>
   );
 }
