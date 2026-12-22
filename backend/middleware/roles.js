@@ -9,6 +9,9 @@ import { shopifyGraphQL } from "../lib/shopifyClient.js";
  */
 const RANK = { viewer: 0, manager: 1, admin: 2, owner: 3 };
 const shopMetaLoaded = new Set();
+const REAL_STAFF = "shopify_user_id ~ '^[0-9]+$'";
+const isRealStaffId = (id) => /^[0-9]+$/.test(String(id));
+const ownerChecked = new Set(); // shops jahan asli owner pakka ho gaya
 
 export async function loadStaff(req, res, next) {
   try {
@@ -16,15 +19,27 @@ export async function loadStaff(req, res, next) {
     const userId = String(req.shopifyUserId || "unknown");
     let user = (await query("SELECT * FROM app_users WHERE shop = $1 AND shopify_user_id = $2", [shop, userId])).rows[0];
     if (!user) {
-      // "admin:..." = purane username/password login ki row, asli Shopify staff nahi
-      const { n } = (await query("SELECT count(*)::int AS n FROM app_users WHERE shop = $1 AND shopify_user_id NOT LIKE 'admin:%'", [shop])).rows[0];
+      // Sirf asli Shopify staff (numeric user id) gino; "admin", "admin:..." purane login ki rows hain
+      const { n } = (await query(`SELECT count(*)::int AS n FROM app_users WHERE shop = $1 AND ${REAL_STAFF}`, [shop])).rows[0];
       user = (await query(
         `INSERT INTO app_users (shop, shopify_user_id, role) VALUES ($1, $2, $3)
          ON CONFLICT (shop, shopify_user_id) DO UPDATE SET last_seen_at = now() RETURNING *`,
-        [shop, userId, n === 0 ? "owner" : "manager"]
+        [shop, userId, n === 0 && isRealStaffId(userId) ? "owner" : "manager"]
       )).rows[0];
     } else {
       query("UPDATE app_users SET last_seen_at = now() WHERE id = $1", [user.id]).catch(() => {});
+    }
+    // Self-heal: store mein koi asli staff owner nahi (purane bug ki wajah se) to sabse pehla asli staff owner bane
+    if (!ownerChecked.has(shop) && RANK[user.role] < RANK.owner && isRealStaffId(userId)) {
+      const promoted = (await query(
+        `UPDATE app_users SET role = 'owner'
+          WHERE id = (SELECT id FROM app_users WHERE shop = $1 AND ${REAL_STAFF} ORDER BY created_at, id LIMIT 1)
+            AND NOT EXISTS (SELECT 1 FROM app_users WHERE shop = $1 AND ${REAL_STAFF} AND role = 'owner')
+          RETURNING id`,
+        [shop]
+      )).rows[0];
+      if (promoted && promoted.id === user.id) user = { ...user, role: "owner" };
+      ownerChecked.add(shop);
     }
     req.staff = { id: user.id, shopifyUserId: userId, role: user.role, label: user.name || user.email || `Staff #${userId}` };
 
