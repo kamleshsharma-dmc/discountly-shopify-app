@@ -1,5 +1,6 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import SearchSelect from "../platform/SearchSelect";
 
@@ -83,6 +84,20 @@ export default function InfluencerList() {
     const [onlyWithSales, setOnlyWithSales] = useState(false);
     const [sortBy, setSortBy] = useState("newest");
     const [showFilters, setShowFilters] = useState(false);
+    const filterMenuRef = useRef(null);
+
+    // Filter dropdown: bahar click ya Escape par band
+    useEffect(() => {
+        if (!showFilters) return undefined;
+        const onDown = (e) => { if (!filterMenuRef.current?.contains(e.target)) setShowFilters(false); };
+        const onKey = (e) => { if (e.key === "Escape") setShowFilters(false); };
+        document.addEventListener("mousedown", onDown);
+        document.addEventListener("keydown", onKey);
+        return () => {
+            document.removeEventListener("mousedown", onDown);
+            document.removeEventListener("keydown", onKey);
+        };
+    }, [showFilters]);
 
     // Per-influencer orders / sales (influencer-reports/sales se)
     const [salesById, setSalesById] = useState({});
@@ -774,88 +789,9 @@ export default function InfluencerList() {
                         ×
                     </button>
                 )}
-                <button
-                    type="button"
-                    className="inf-filter-toggle"
-                    onClick={() => setShowFilters((v) => !v)}
-                >
-                    Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
-                </button>
             </div>
 
-            <div className="inf-layout">
-
-                {/* LEFT FILTER PANEL */}
-                <aside className={`inf-filters ${showFilters ? "open" : ""}`}>
-
-                    <div className="inf-filters-head">
-                        <span>Filters</span>
-                        {activeFilterCount > 0 && (
-                            <button type="button" className="inf-link-btn" onClick={resetFilters}>
-                                Reset
-                            </button>
-                        )}
-                    </div>
-
-                    <div className="inf-filter-group">
-                        <div className="inf-filter-label">Status</div>
-                        <div className="inf-segment">
-                            {["All", "Active", "Inactive"].map((value) => (
-                                <button
-                                    type="button"
-                                    key={value}
-                                    className={statusFilter === value ? "active" : ""}
-                                    onClick={() => setStatusFilter(value)}
-                                >
-                                    {value}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-
-                    <div className="inf-filter-group">
-                        <div className="inf-filter-label">Platform</div>
-                        {platformOptions.length === 0 ? (
-                            <div className="inf-filter-empty">No platforms added yet</div>
-                        ) : (
-                            platformOptions.map((platform) => (
-                                <label key={platform} className="inf-check">
-                                    <input
-                                        type="checkbox"
-                                        checked={platformFilter.includes(platform)}
-                                        onChange={() => togglePlatform(platform)}
-                                    />
-                                    <span>{platform}</span>
-                                </label>
-                            ))
-                        )}
-                    </div>
-
-                    <div className="inf-filter-group">
-                        <div className="inf-filter-label">Performance</div>
-
-                        <label className="inf-switch">
-                            <input
-                                type="checkbox"
-                                checked={onlyWithCoupons}
-                                onChange={(e) => setOnlyWithCoupons(e.target.checked)}
-                            />
-                            <span className="inf-switch-track" />
-                            <span>Has coupons</span>
-                        </label>
-
-                        <label className="inf-switch">
-                            <input
-                                type="checkbox"
-                                checked={onlyWithSales}
-                                onChange={(e) => setOnlyWithSales(e.target.checked)}
-                            />
-                            <span className="inf-switch-track" />
-                            <span>Has orders</span>
-                        </label>
-                    </div>
-
-                </aside>
+            <div className="inf-layout inf-layout-single">
 
                 {/* RESULTS */}
                 <section className="inf-results">
@@ -866,7 +802,93 @@ export default function InfluencerList() {
                             {filteredInfluencers.length === 1 ? "influencer" : "influencers"}
                         </span>
 
-                        <div className="inf-sort">
+                        <div className="inf-head-controls">
+                            <div className="inf-filter-dropdown" ref={filterMenuRef}>
+                                Filter
+                                <button
+                                    type="button"
+                                    className={`inf-filter-trigger${activeFilterCount > 0 ? " has-filters" : ""}`}
+                                    aria-haspopup="dialog"
+                                    aria-expanded={showFilters}
+                                    onClick={() => setShowFilters((v) => !v)}
+                                >
+                                    <span>{activeFilterCount > 0 ? `${activeFilterCount} applied` : "All influencers"}</span>
+                                    <ChevronDown size={16} aria-hidden="true" />
+                                </button>
+
+                                {showFilters && (
+                                <div className="inf-filter-menu" role="dialog" aria-label="Filters">
+                                    <div className="inf-filters-head">
+                                        <span>Filters</span>
+                                        {activeFilterCount > 0 && (
+                                            <button type="button" className="inf-link-btn" onClick={resetFilters}>
+                                                Reset
+                                            </button>
+                                        )}
+                                    </div>
+
+                                    <div className="inf-filter-group">
+                                        <div className="inf-filter-label">Status</div>
+                                        <div className="inf-segment">
+                                            {["All", "Active", "Inactive"].map((value) => (
+                                                <button
+                                                    type="button"
+                                                    key={value}
+                                                    className={statusFilter === value ? "active" : ""}
+                                                    onClick={() => setStatusFilter(value)}
+                                                >
+                                                    {value}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    <div className="inf-filter-group">
+                                        <div className="inf-filter-label">Platform</div>
+                                        {platformOptions.length === 0 ? (
+                                            <div className="inf-filter-empty">No platforms added yet</div>
+                                        ) : (
+                                            platformOptions.map((platform) => (
+                                                <label key={platform} className="inf-check">
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={platformFilter.includes(platform)}
+                                                        onChange={() => togglePlatform(platform)}
+                                                    />
+                                                    <span>{platform}</span>
+                                                </label>
+                                            ))
+                                        )}
+                                    </div>
+
+                                    <div className="inf-filter-group">
+                                        <div className="inf-filter-label">Performance</div>
+
+                                        <label className="inf-switch">
+                                            <input
+                                                type="checkbox"
+                                                checked={onlyWithCoupons}
+                                                onChange={(e) => setOnlyWithCoupons(e.target.checked)}
+                                            />
+                                            <span className="inf-switch-track" />
+                                            <span>Has coupons</span>
+                                        </label>
+
+                                        <label className="inf-switch">
+                                            <input
+                                                type="checkbox"
+                                                checked={onlyWithSales}
+                                                onChange={(e) => setOnlyWithSales(e.target.checked)}
+                                            />
+                                            <span className="inf-switch-track" />
+                                            <span>Has orders</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                )}
+                            </div>
+
+                            <div className="inf-sort">
                             Sort by
                             <SearchSelect value={sortBy} onChange={setSortBy} ariaLabel="Sort by" searchPlaceholder="Search sort…"
                                 options={[
@@ -877,6 +899,7 @@ export default function InfluencerList() {
                                     { value: "orders", label: "Most orders" },
                                     { value: "sales", label: "Highest sales" },
                                 ]} />
+                            </div>
                         </div>
                     </div>
 

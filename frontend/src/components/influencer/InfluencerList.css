@@ -156,3 +156,30 @@
         font-size: 12px;
     }
 }
+
+/* ---------- Filter dropdown (Sort by ke bagal mein) ---------- */
+.inf-layout.inf-layout-single { grid-template-columns: minmax(0, 1fr); }
+.inf-head-controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.inf-filter-dropdown { position: relative; display: flex; align-items: center; gap: 8px; color: var(--admin-text-muted); font-size: 12px; }
+.inf-filter-trigger {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  min-width: 160px; min-height: 32px; padding: 0 10px;
+  border: 1px solid var(--admin-border-strong); border-radius: 8px;
+  background: var(--admin-surface); color: var(--admin-text); font-size: 13px; cursor: pointer;
+}
+.inf-filter-trigger.has-filters { border-color: var(--admin-accent); color: var(--admin-accent); font-weight: 600; }
+.inf-filter-trigger:focus-visible, .inf-filter-trigger[aria-expanded="true"] { outline: none; border-color: var(--admin-accent); box-shadow: 0 0 0 3px var(--admin-accent-soft); }
+.inf-filter-menu {
+  position: absolute; z-index: 40; top: calc(100% + 6px); right: 0;
+  width: 290px; max-width: calc(100vw - 32px); max-height: 70vh; overflow-y: auto;
+  padding: 14px 16px 4px;
+  border: 1px solid var(--admin-border); border-radius: 12px;
+  background: var(--admin-surface); box-shadow: 0 12px 32px rgba(30, 34, 57, 0.16);
+  color: var(--admin-text); font-size: 13px; text-align: left;
+}
+.inf-filter-menu .inf-filters-head { margin-bottom: 4px; }
+
+@media (max-width: 640px) {
+  .inf-results-head { flex-wrap: wrap; }
+  .inf-filter-menu { right: auto; left: 0; }
+}
