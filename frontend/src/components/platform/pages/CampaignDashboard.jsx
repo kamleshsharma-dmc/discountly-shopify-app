@@ -5,6 +5,9 @@ import SearchSelect from "../SearchSelect";
 import DashboardAlerts from "../DashboardAlerts";
 import { Banner, DateRange, Stats, StatusBadge, TrendChart, money, num, rangeFor } from "../ui";
 
+// Dashboard par performance tables mein sirf top rows; baaki "Full report" / "All codes" par
+const DASHBOARD_ROWS = 5;
+
 /**
  * Campaign-centric dashboard (blueprint section 6). Purana Shopify discount overview iske neeche
  * waise hi dikhta hai — foundation retain hai.
@@ -83,13 +86,13 @@ export default function CampaignDashboard() {
       </div>
 
       <div className="dp-card">
-        <div className="dp-card-header"><h3>Campaign performance</h3><Link className="dp-link" to="/reports">Full report →</Link></div>
+        <div className="dp-card-header"><h3>Campaign performance</h3><Link className="dp-link" to="/reports?tab=campaigns">Full report →</Link></div>
         <div className="dp-table-wrap">
           <table className="dp-table">
             <thead><tr><th>Campaign</th><th>Status</th><th className="num">Influencers</th><th className="num">Codes</th><th className="num">Orders</th><th className="num">Revenue</th><th className="num">Discount</th></tr></thead>
             <tbody>
               {(data?.campaigns || []).length === 0 && <tr><td colSpan={7} className="dp-empty">No campaigns yet. <Link className="dp-link" to="/campaigns/new">Create one</Link></td></tr>}
-              {(data?.campaigns || []).map((c) => (
+              {(data?.campaigns || []).slice(0, DASHBOARD_ROWS).map((c) => (
                 <tr key={c.id}><td><Link className="dp-link" to={`/campaigns/${c.id}`}>{c.name}</Link></td><td><StatusBadge status={c.status} /></td><td className="num">{num(c.influencers)}</td><td className="num">{num(c.codes)}</td><td className="num">{num(c.orders)}</td><td className="num">{money(c.revenue, currency)}</td><td className="num">{money(c.discount, currency)}</td></tr>
               ))}
             </tbody>
@@ -103,7 +106,8 @@ export default function CampaignDashboard() {
           <table className="dp-table">
             <thead><tr><th>Code</th><th>Influencer</th><th>Campaign</th><th>Status</th><th className="num">Orders</th><th className="num">Revenue</th><th className="num">Discount</th></tr></thead>
             <tbody>
-              {(data?.codes || []).map((c) => (
+              {(data?.codes || []).length === 0 && <tr><td colSpan={7} className="dp-empty">No discount codes yet.</td></tr>}
+              {(data?.codes || []).slice(0, DASHBOARD_ROWS).map((c) => (
                 <tr key={c.id}><td><code>{c.code}</code></td><td>{c.influencer_name}</td><td>{c.campaign_name || "—"}</td><td><StatusBadge status={c.status} /></td><td className="num">{num(c.orders)}</td><td className="num">{money(c.revenue, currency)}</td><td className="num">{money(c.discount, currency)}</td></tr>
               ))}
             </tbody>

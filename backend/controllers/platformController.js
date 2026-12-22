@@ -42,8 +42,8 @@ export async function campaignDashboard(req, res) {
   }
   const notifications = (await query("SELECT * FROM notifications WHERE shop = $1 AND read_at IS NULL ORDER BY created_at DESC LIMIT 10", [req.shop])).rows;
   return res.json({
-    success: true, currency, summary: sum, campaigns: camps.slice(0, 10),
-    topInfluencers: infs.filter((i) => i.orders > 0).slice(0, 5), codes: codes.slice(0, 10),
+    success: true, currency, summary: sum, campaigns: camps.slice(0, 5),
+    topInfluencers: infs.filter((i) => i.orders > 0).slice(0, 5), codes: codes.slice(0, 5),
     trends: trend, alerts: al, notifications,
   });
 }
