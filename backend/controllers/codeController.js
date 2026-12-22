@@ -45,9 +45,15 @@ export async function listCodes(req, res) {
   const pageSize = Math.min(250, Number(req.query.pageSize) || 50);
   const page = Math.max(1, Number(req.query.page) || 1);
   const sort = { code: "c.coupon_code", created: "c.created_at DESC", orders: "orders DESC", revenue: "revenue DESC", expires: "cp.ends_at" }[req.query.sort] || "c.created_at DESC";
-  const total = (await query(`SELECT count(*)::int AS n ${FROM_SQL} WHERE ${where}`, params)).rows[0].n;
+  // syncableTotal: filter se mile codes mein kitne abhi sync ho sakte hain (bulk "Select all" ke Sync button ke liye)
+  const counts = (await query(
+    `SELECT count(*)::int AS n,
+            count(*) FILTER (WHERE c.campaign_id IS NOT NULL AND c.status = ANY(${params.length + 1}::text[])
+                               AND NOT (c.last_synced_at IS NOT NULL AND c.last_synced_at >= c.updated_at))::int AS syncable
+       ${FROM_SQL} WHERE ${where}`, [...params, ELIGIBLE.sync])).rows[0];
+  const total = counts.n;
   const { rows } = await query(`${SELECT_SQL} WHERE ${where} ORDER BY ${sort}, c.id LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}`, params);
-  return res.json({ success: true, items: rows.map(mapCode), total, page, pageSize });
+  return res.json({ success: true, items: rows.map(mapCode), total, syncableTotal: counts.syncable, page, pageSize });
 }
 
 export async function exportCodes(req, res) {
@@ -108,14 +114,20 @@ const ELIGIBLE = {
   sync: ["Active", "Scheduled", "Inactive", "Expired", "Failed"],
 };
 
+// Bulk sync ke baad code mein koi badlav nahi hua
+const isSynced = (t) => Boolean(t.last_synced_at && t.updated_at && new Date(t.last_synced_at) >= new Date(t.updated_at));
+
 async function startAction(req, res, action, targets) {
   if (!ELIGIBLE[action]) return fail(res, 400, "Unknown action.");
   if (!targets.length) return fail(res, 400, "No codes selected.");
-  const eligible = targets.filter((t) => ELIGIBLE[action].includes(t.status) && t.campaign_id);
+  const eligible = targets.filter((t) => ELIGIBLE[action].includes(t.status) && t.campaign_id && !(action === "sync" && isSynced(t)));
+  const alreadySynced = action === "sync" ? targets.filter((t) => t.campaign_id && isSynced(t)).length : 0;
   const notCampaign = targets.filter((t) => !t.campaign_id).length;
   const ineligible = targets.length - eligible.length;
   if (!eligible.length) {
-    return fail(res, 400, notCampaign
+    return fail(res, 400, alreadySynced === targets.length
+      ? "The selected codes are already synced with Shopify. Sync is available again after a code changes."
+      : notCampaign
       ? "These codes are not part of a campaign. Manage them from Discounts."
       : `None of the selected codes can be ${action === "delete" ? "deleted" : `${action}d`} in their current status.`, { ineligible });
   }
@@ -134,10 +146,10 @@ export async function bulkCodeAction(req, res) {
   if (b.action === "delete" && b.confirm !== "DELETE") return fail(res, 400, 'Type "DELETE" to confirm bulk deletion.');
   let targets = [];
   if (Array.isArray(b.couponIds) && b.couponIds.length) {
-    targets = (await query("SELECT id, status, campaign_id FROM influencer_coupons WHERE shop = $1 AND id = ANY($2::uuid[])", [req.shop, b.couponIds.filter(isValidId)])).rows;
+    targets = (await query("SELECT id, status, campaign_id, last_synced_at, updated_at FROM influencer_coupons WHERE shop = $1 AND id = ANY($2::uuid[])", [req.shop, b.couponIds.filter(isValidId)])).rows;
   } else if (b.campaignId || b.filter) {
     const { where, params } = codeFilter(req.shop, { ...(b.filter || {}), campaignId: b.campaignId || b.filter?.campaignId });
-    targets = (await query(`SELECT c.id, c.status, c.campaign_id ${FROM_SQL} WHERE ${where}`, params)).rows;
+    targets = (await query(`SELECT c.id, c.status, c.campaign_id, c.last_synced_at, c.updated_at ${FROM_SQL} WHERE ${where}`, params)).rows;
   }
   return startAction(req, res, b.action, targets);
 }
@@ -146,7 +158,7 @@ export async function bulkCodeAction(req, res) {
 export async function singleCodeAction(req, res) {
   const action = req.body?.action;
   if (action === "delete" && !["admin", "owner"].includes(req.staff?.role)) return fail(res, 403, "Deleting codes needs the admin role.");
-  const targets = (await query("SELECT id, status, campaign_id FROM influencer_coupons WHERE shop = $1 AND id = $2", [req.shop, req.params.id])).rows;
+  const targets = (await query("SELECT id, status, campaign_id, last_synced_at, updated_at FROM influencer_coupons WHERE shop = $1 AND id = $2", [req.shop, req.params.id])).rows;
   return startAction(req, res, action, targets);
 }
 

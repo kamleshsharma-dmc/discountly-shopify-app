@@ -36,6 +36,8 @@ export function mapCode(row) {
     influencerHandle: row.influencer_handle,
     shopifyDiscountId: row.shopify_discount_id,
     inShopify: Boolean(row.shopify_discount_id),
+    // Sync ke baad koi badlav nahi hua to dobara sync ki zaroorat nahi
+    synced: Boolean(row.last_synced_at && row.updated_at && new Date(row.last_synced_at) >= new Date(row.updated_at)),
     commissionType: row.commission_type,
     commissionValue: row.commission_value,
     lastError: row.last_error,

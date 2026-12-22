@@ -400,32 +400,40 @@ const HANDLERS = {
   },
 
   async sync(campaign, coupons) {
-    const results = new Map();
-    if (!campaign.shopifyDiscountId) {
-      coupons.forEach((c) => results.set(c.id, { ok: true }));
-      return results;
-    }
-    const node = await fetchCampaignDiscount(campaign.shopifyDiscountId);
-    if (!node) {
-      await updateCampaignRow(campaign.id, { shopifyDiscountId: null, shopifyStatus: null, status: "completed", lastError: "Discount was deleted in Shopify" }, campaign.shop);
-      for (const c of coupons) {
-        await setCoupon(c.id, { redeem_code_id: null, shopify_discount_id: null, status: "Inactive", last_error: "Discount was deleted in Shopify" });
-        results.set(c.id, { ok: true });
-      }
-      return results;
-    }
-    await updateCampaignRow(campaign.id, { shopifyStatus: node.shopifyStatus }, campaign.shop);
-    const codes = await listRedeemCodes(campaign.shopifyDiscountId);
-    for (const c of coupons) {
-      const remote = codes.get(c.coupon_code);
-      if (remote) {
-        const status = !nodeIsOn(campaign) && node.shopifyStatus === "EXPIRED" ? "Inactive" : toCouponStatus(node.shopifyStatus);
-        await setCoupon(c.id, { redeem_code_id: remote.id, shopify_discount_id: campaign.shopifyDiscountId, status, last_error: null });
-      } else {
-        await setCoupon(c.id, { redeem_code_id: null, shopify_discount_id: null, status: c.status === "Draft" ? "Draft" : "Inactive" });
-      }
-      results.set(c.id, { ok: true });
-    }
+    const results = await syncCoupons(campaign, coupons);
+    // Jo codes Shopify se padh liye, unhe "synced" mark karo (koi naya badlav updated_at badha dega)
+    const done = coupons.filter((c) => results.get(c.id)?.ok).map((c) => c.id);
+    if (done.length) await query("UPDATE influencer_coupons SET last_synced_at = updated_at WHERE id = ANY($1::uuid[])", [done]);
     return results;
   },
 };
+
+async function syncCoupons(campaign, coupons) {
+  const results = new Map();
+  if (!campaign.shopifyDiscountId) {
+    coupons.forEach((c) => results.set(c.id, { ok: true }));
+    return results;
+  }
+  const node = await fetchCampaignDiscount(campaign.shopifyDiscountId);
+  if (!node) {
+    await updateCampaignRow(campaign.id, { shopifyDiscountId: null, shopifyStatus: null, status: "completed", lastError: "Discount was deleted in Shopify" }, campaign.shop);
+    for (const c of coupons) {
+      await setCoupon(c.id, { redeem_code_id: null, shopify_discount_id: null, status: "Inactive", last_error: "Discount was deleted in Shopify" });
+      results.set(c.id, { ok: true });
+    }
+    return results;
+  }
+  await updateCampaignRow(campaign.id, { shopifyStatus: node.shopifyStatus }, campaign.shop);
+  const codes = await listRedeemCodes(campaign.shopifyDiscountId);
+  for (const c of coupons) {
+    const remote = codes.get(c.coupon_code);
+    if (remote) {
+      const status = !nodeIsOn(campaign) && node.shopifyStatus === "EXPIRED" ? "Inactive" : toCouponStatus(node.shopifyStatus);
+      await setCoupon(c.id, { redeem_code_id: remote.id, shopify_discount_id: campaign.shopifyDiscountId, status, last_error: null });
+    } else {
+      await setCoupon(c.id, { redeem_code_id: null, shopify_discount_id: null, status: c.status === "Draft" ? "Draft" : "Inactive" });
+    }
+    results.set(c.id, { ok: true });
+  }
+  return results;
+}

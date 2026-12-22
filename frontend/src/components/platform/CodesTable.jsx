@@ -13,6 +13,9 @@ const ACTIONS = {
   delete: { verb: "Delete", desc: "Codes are permanently removed from Shopify and Discountly. Codes that have orders can't be deleted (to keep reporting history) — deactivate those instead." },
 };
 const STATUSES = ["Draft", "Scheduled", "Active", "Inactive", "Expired", "Failed"];
+// Backend ke ELIGIBLE.sync jaisa: in statuses wale campaign codes sync ho sakte hain, agar pehle se synced nahi
+const SYNC_STATUSES = ["Active", "Scheduled", "Inactive", "Expired", "Failed"];
+const canSync = (c) => Boolean(c.campaignId) && SYNC_STATUSES.includes(c.status) && !c.synced;
 
 export default function CodesTable({ campaignId = "", influencerId = "", currency = "INR", onChanged, showCampaign = true, initialJobId = null, initialStatus = "" }) {
   const staff = useStaff();
@@ -30,6 +33,7 @@ export default function CodesTable({ campaignId = "", influencerId = "", currenc
   const [busy, setBusy] = useState(false);
   const [jobId, setJobId] = useState(initialJobId);
   const [campaigns, setCampaigns] = useState([]);
+  const [syncableById, setSyncableById] = useState(() => new Map()); // pages badalne par bhi selected codes ki sync state yaad rahe
 
   useEffect(() => { if (showCampaign && !campaignId) platformApi.campaigns().then((d) => setCampaigns(d.campaigns || [])).catch(() => {}); }, [showCampaign, campaignId]);
 
@@ -47,7 +51,11 @@ export default function CodesTable({ campaignId = "", influencerId = "", currenc
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
-    try { setData(await platformApi.codes({ ...query, page, pageSize: 50 })); } catch (e) { setError(e.message); }
+    try {
+      const d = await platformApi.codes({ ...query, page, pageSize: 50 });
+      setData(d);
+      setSyncableById((prev) => { const m = new Map(prev); d.items.forEach((c) => m.set(c.id, canSync(c))); return m; });
+    } catch (e) { setError(e.message); }
     setLoading(false);
   }, [query, page]);
   useEffect(() => { const t = setTimeout(load, 250); return () => clearTimeout(t); }, [load]);
@@ -57,6 +65,8 @@ export default function CodesTable({ campaignId = "", influencerId = "", currenc
   const pageIds = data.items.map((c) => c.id);
   const pageAllOn = pageIds.length > 0 && pageIds.every((id) => selected.includes(id));
   const count = allMatching ? data.total : selected.length;
+  // Sync tabhi jab chune gaye codes mein kam se kam ek abhi sync nahi hua
+  const syncDisabled = allMatching ? (data.syncableTotal ?? 1) === 0 : !selected.some((id) => syncableById.get(id) !== false);
   const pages = Math.max(1, Math.ceil(data.total / data.pageSize));
 
   function open(action, scope, ids = []) { setTyped(""); setConfirm({ action, scope, ids }); }
@@ -80,7 +90,8 @@ export default function CodesTable({ campaignId = "", influencerId = "", currenc
   }
 
   const bulkButton = (action) => (
-    <button key={action} type="button" className={`dp-btn small${action === "delete" ? " danger" : ""}`} onClick={() => open(action, allMatching ? "all" : "selected", selected)}>
+    <button key={action} type="button" className={`dp-btn small${action === "delete" ? " danger" : ""}`} onClick={() => open(action, allMatching ? "all" : "selected", selected)}
+      disabled={action === "sync" && syncDisabled} title={action === "sync" && syncDisabled ? "Already synced with Shopify. Sync is available again after a code changes." : undefined}>
       {ACTIONS[action].verb}
     </button>
   );
@@ -151,7 +162,7 @@ export default function CodesTable({ campaignId = "", influencerId = "", currenc
                         {["Draft", "Failed", "Inactive", "Scheduled"].includes(c.status) && <option value="activate">Activate now</option>}
                         {["Active", "Scheduled", "Draft", "Failed"].includes(c.status) && <option value="deactivate">Deactivate</option>}
                         {["Draft", "Failed"].includes(c.status) && <option value="publish">Publish to Shopify</option>}
-                        {c.inShopify && <option value="sync">Sync from Shopify</option>}
+                        {c.inShopify && canSync(c) && <option value="sync">Sync from Shopify</option>}
                         {isAdmin && <option value="delete">Delete</option>}
                       </select>
                     </td>
