@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { platformApi, qs, useApi } from "../../../services/platformApi";
 import SearchSelect from "../SearchSelect";
-import { Banner, DateRange, Stats, StatusBadge, TrendChart, fmtDate, money, num, rangeFor } from "../ui";
+import DashboardAlerts from "../DashboardAlerts";
+import { Banner, DateRange, Stats, StatusBadge, TrendChart, money, num, rangeFor } from "../ui";
 
 /**
  * Campaign-centric dashboard (blueprint section 6). Purana Shopify discount overview iske neeche
@@ -16,14 +17,6 @@ export default function CampaignDashboard() {
   const { data, loading, error, reload } = useApi(`reports/dashboard${qs({ from: range.from, to: range.to, campaignId, status })}`);
   const currency = data?.currency || "INR";
   const s = data?.summary || {};
-  const a = data?.alerts || {};
-
-  const alertItems = [];
-  (a.endingSoon || []).forEach((c) => alertItems.push(<>Campaign <Link className="dp-link" to={`/campaigns/${c.id}`}>{c.name}</Link> ends {fmtDate(c.ends_at, true)}.</>));
-  if (a.failedCodes) alertItems.push(<>{a.failedCodes} code(s) failed to publish. <Link className="dp-link" to="/codes">Review failed codes</Link></>);
-  (a.failedJobs || []).forEach((j) => alertItems.push(<>Bulk {j.job_type} had {j.failed} of {j.total} failures. <Link className="dp-link" to={`/jobs/${j.id}`}>View & retry</Link></>));
-  if ((a.zeroUsage || []).length) alertItems.push(<>{a.zeroUsage.length} active code(s) have no orders after 3+ days (e.g. {a.zeroUsage.slice(0, 3).map((z) => z.code).join(", ")}).</>);
-  (a.staleDrafts || []).forEach((c) => alertItems.push(<>Draft <Link className="dp-link" to={`/campaigns/${c.id}`}>{c.name}</Link> hasn’t been launched for over a week.</>));
 
   return (
     <section className="dp-page" style={{ marginBottom: 24 }}>
@@ -42,6 +35,8 @@ export default function CampaignDashboard() {
       </div>
       {error && <Banner tone="critical">{error}</Banner>}
 
+      <DashboardAlerts alerts={data?.alerts} loading={loading} />
+
       <Stats items={[
         { label: "Total campaigns", value: num(s.total_campaigns) },
         { label: "Active campaigns", value: num(s.active_campaigns) },
@@ -55,15 +50,12 @@ export default function CampaignDashboard() {
         { label: "Commission", value: money(s.commission, currency), help: "From each code’s commission rule" },
       ]} />
 
-      {(alertItems.length > 0 || (data?.notifications || []).length > 0) && (
+      {(data?.notifications || []).length > 0 && (
         <div className="dp-card">
           <div className="dp-card-header">
-            <h3>Needs attention</h3>
-            {(data?.notifications || []).length > 0 && (
-              <button type="button" className="dp-link" onClick={async () => { await platformApi.notificationsRead(); reload(); }}>Mark notifications read</button>
-            )}
+            <h3>Notifications</h3>
+            <button type="button" className="dp-link" onClick={async () => { await platformApi.notificationsRead(); reload(); }}>Mark all read</button>
           </div>
-          {alertItems.length > 0 && <ul className="dp-alert-list">{alertItems.map((x, i) => <li key={i}>{x}</li>)}</ul>}
           {(data?.notifications || []).map((n) => (
             <div key={n.id} style={{ marginTop: 10 }}>
               <Banner tone={n.kind === "job_failed" ? "warning" : "info"} title={n.title}

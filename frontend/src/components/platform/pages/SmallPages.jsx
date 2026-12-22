@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { platformApi, useApi } from "../../../services/platformApi";
 import { Banner, JobProgress, StatusBadge, describeDiscount, fmtDate } from "../ui";
 import CodesTable from "../CodesTable";
@@ -8,12 +8,14 @@ import { useStaff } from "../useStaff";
 // ---------- Discount Codes (All codes + bulk actions) ----------
 export function CodesPage() {
   const staff = useStaff();
+  const [params] = useSearchParams();
+  const status = params.get("status") || "";
   return (
     <section className="dp-page">
       <div className="dp-page-header">
         <div><h2>Discount codes</h2><p>Every influencer code across all campaigns — search, filter and act in bulk.</p></div>
       </div>
-      <CodesTable currency={staff?.currency || "INR"} />
+      <CodesTable key={status} initialStatus={status} currency={staff?.currency || "INR"} />
     </section>
   );
 }

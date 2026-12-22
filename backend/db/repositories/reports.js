@@ -148,26 +148,75 @@ export async function orderList(shop, f = {}) {
   return rows;
 }
 
+// Dashboard alerts ke thresholds
+const ENDING_SOON_DAYS = 7;
+const ZERO_USAGE_DAYS = 3;
+const STALE_DAYS = 7;
+const ALERT_LIMIT = 10;
+
+/**
+ * Dashboard "Alerts": ending soon, unused codes, failed code operations
+ * aur campaigns jinhe attention chahiye. Har list max ALERT_LIMIT rows, total alag se.
+ */
 export async function alerts(shop) {
-  const [endingSoon, zeroUsage, failedCodes, failedJobs, staleDrafts] = await Promise.all([
-    query(`SELECT id, name, ends_at FROM campaigns WHERE shop = $1 AND status = 'active'
-             AND ends_at BETWEEN now() AND now() + interval '3 days' ORDER BY ends_at`, [shop]),
-    query(`SELECT c.id, c.coupon_code AS code, cp.name AS campaign_name, i.name AS influencer_name
-             FROM influencer_coupons c JOIN campaigns cp ON cp.id = c.campaign_id
-             JOIN influencers i ON i.shop = c.shop AND i.id = c.influencer_id
-            WHERE c.shop = $1 AND c.status = 'Active' AND cp.starts_at < now() - interval '3 days'
-              AND NOT EXISTS (SELECT 1 FROM influencer_orders o WHERE o.coupon_id = c.id)
-            ORDER BY cp.starts_at LIMIT 50`, [shop]),
+  const zeroUsageWhere = `
+      FROM influencer_coupons c JOIN campaigns cp ON cp.id = c.campaign_id
+      LEFT JOIN influencers i ON i.shop = c.shop AND i.id = c.influencer_id
+     WHERE c.shop = $1 AND c.status = 'Active'
+       AND GREATEST(cp.starts_at, c.created_at) < now() - interval '${ZERO_USAGE_DAYS} days'
+       AND NOT EXISTS (SELECT 1 FROM influencer_orders o WHERE o.coupon_id = c.id)`;
+
+  const [endingSoon, zeroUsage, zeroUsageCount, failedCodes, failedCodeCount, failedJobs, attention] = await Promise.all([
+    query(`SELECT cp.id, cp.name, cp.status, cp.ends_at,
+                  (SELECT count(*)::int FROM influencer_coupons c WHERE c.campaign_id = cp.id AND c.status = 'Active') AS active_codes
+             FROM campaigns cp
+            WHERE cp.shop = $1 AND cp.status IN ('active', 'scheduled')
+              AND cp.ends_at BETWEEN now() AND now() + interval '${ENDING_SOON_DAYS} days'
+            ORDER BY cp.ends_at LIMIT ${ALERT_LIMIT}`, [shop]),
+    query(`SELECT c.id, c.coupon_code AS code, cp.id AS campaign_id, cp.name AS campaign_name,
+                  i.name AS influencer_name, GREATEST(cp.starts_at, c.created_at) AS live_since
+             ${zeroUsageWhere}
+            ORDER BY live_since LIMIT ${ALERT_LIMIT}`, [shop]),
+    query(`SELECT count(*)::int AS n ${zeroUsageWhere}`, [shop]),
+    query(`SELECT c.id, c.coupon_code AS code, c.last_error, c.updated_at, cp.id AS campaign_id, cp.name AS campaign_name
+             FROM influencer_coupons c LEFT JOIN campaigns cp ON cp.id = c.campaign_id
+            WHERE c.shop = $1 AND c.status = 'Failed'
+            ORDER BY c.updated_at DESC LIMIT ${ALERT_LIMIT}`, [shop]),
     query(`SELECT count(*)::int AS n FROM influencer_coupons WHERE shop = $1 AND status = 'Failed'`, [shop]),
-    query(`SELECT id, job_type, status, failed, total, created_at FROM bulk_jobs
-            WHERE shop = $1 AND status IN ('partial', 'failed') AND created_at > now() - interval '7 days'
-            ORDER BY created_at DESC LIMIT 10`, [shop]),
-    query(`SELECT id, name, created_at FROM campaigns WHERE shop = $1 AND status = 'draft'
-             AND created_at < now() - interval '7 days' ORDER BY created_at LIMIT 10`, [shop]),
+    query(`SELECT j.id, j.job_type, j.status, j.failed, j.total, j.created_at, cp.id AS campaign_id, cp.name AS campaign_name
+             FROM bulk_jobs j LEFT JOIN campaigns cp ON cp.id = j.campaign_id
+            WHERE j.shop = $1 AND j.status IN ('partial', 'failed') AND j.created_at > now() - interval '7 days'
+            ORDER BY j.created_at DESC LIMIT ${ALERT_LIMIT}`, [shop]),
+    // Ek campaign ke saare issues; reasons array mein
+    query(`WITH stats AS (
+             SELECT cp.id, cp.name, cp.status, cp.last_error, cp.created_at, cp.updated_at, cp.starts_at,
+                    count(c.id)::int AS codes,
+                    count(c.id) FILTER (WHERE c.status = 'Active')::int AS active_codes,
+                    count(c.id) FILTER (WHERE c.status = 'Failed')::int AS failed_codes
+               FROM campaigns cp LEFT JOIN influencer_coupons c ON c.campaign_id = cp.id
+              WHERE cp.shop = $1 AND cp.status <> 'completed'
+              GROUP BY cp.id)
+           SELECT id, name, status, reasons FROM (
+             SELECT id, name, status, updated_at, array_remove(ARRAY[
+                      CASE WHEN last_error IS NOT NULL THEN 'Shopify error: ' || left(last_error, 160) END,
+                      CASE WHEN failed_codes > 0 THEN failed_codes || ' code(s) failed to publish' END,
+                      CASE WHEN status = 'active' AND codes = 0 THEN 'Active but has no discount codes' END,
+                      CASE WHEN status = 'active' AND codes > 0 AND active_codes = 0 THEN 'Active but none of its codes are live' END,
+                      CASE WHEN status = 'scheduled' AND codes = 0 AND starts_at < now() + interval '2 days' THEN 'Starts soon but has no discount codes' END,
+                      CASE WHEN status = 'paused' AND updated_at < now() - interval '${STALE_DAYS} days' THEN 'Paused for over ${STALE_DAYS} days' END,
+                      CASE WHEN status = 'draft' AND created_at < now() - interval '${STALE_DAYS} days' THEN 'Draft not launched for over ${STALE_DAYS} days' END
+                    ], NULL) AS reasons
+               FROM stats) x
+            WHERE cardinality(reasons) > 0
+            ORDER BY updated_at DESC LIMIT ${ALERT_LIMIT}`, [shop]),
   ]);
   return {
-    endingSoon: endingSoon.rows, zeroUsage: zeroUsage.rows, failedCodes: failedCodes.rows[0].n,
-    failedJobs: failedJobs.rows, staleDrafts: staleDrafts.rows,
+    endingSoon: endingSoon.rows,
+    zeroUsage: zeroUsage.rows, zeroUsageCount: zeroUsageCount.rows[0].n,
+    failedCodes: failedCodeCount.rows[0].n, failedCodeList: failedCodes.rows,
+    failedJobs: failedJobs.rows,
+    attentionCampaigns: attention.rows,
+    thresholds: { endingSoonDays: ENDING_SOON_DAYS, zeroUsageDays: ZERO_USAGE_DAYS, staleDays: STALE_DAYS },
   };
 }
 

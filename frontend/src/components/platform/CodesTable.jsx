@@ -14,11 +14,11 @@ const ACTIONS = {
 };
 const STATUSES = ["Draft", "Scheduled", "Active", "Inactive", "Expired", "Failed"];
 
-export default function CodesTable({ campaignId = "", influencerId = "", currency = "INR", onChanged, showCampaign = true, initialJobId = null }) {
+export default function CodesTable({ campaignId = "", influencerId = "", currency = "INR", onChanged, showCampaign = true, initialJobId = null, initialStatus = "" }) {
   const staff = useStaff();
   const isAdmin = ["admin", "owner"].includes(staff?.role);
   const canEdit = staff && staff.role !== "viewer";
-  const [f, setF] = useState({ search: "", status: "", campaign: "", createdFrom: "", createdTo: "", expiresFrom: "", expiresTo: "" });
+  const [f, setF] = useState({ search: "", status: initialStatus, campaign: "", createdFrom: "", createdTo: "", expiresFrom: "", expiresTo: "" });
   const [page, setPage] = useState(1);
   const [data, setData] = useState({ items: [], total: 0, pageSize: 50 });
   const [loading, setLoading] = useState(true);
