@@ -16,6 +16,7 @@ import { fetchInfluencerSalesReportApi } from "../../services/influencerReportAp
 import { influencerSchema } from "../validations/influencerSchema";
 import InfluencerDetails from "./InfluencerDetails";
 import ImportInfluencersModal from "./ImportInfluencersModal";
+import { PLATFORMS } from "./platforms";
 import { AVATAR_ACCEPT, fileToAvatarDataUrl, isSafeAvatar } from "./avatarImage";
 
 const EMPTY_STATS = { totalOrders: 0, paidOrders: 0, totalSales: 0 };
@@ -662,7 +663,7 @@ export default function InfluencerList() {
                             <label>Social platform</label>
                             <select name="platform" value={formData.platform} onChange={handleChange}>
                                 <option value="">Select platform</option>
-                                {["Instagram", "YouTube", "Facebook", "X / Twitter", "Snapchat", "Moj / Josh", "Blog", "Other"].map((p) => (
+                                {PLATFORMS.map((p) => (
                                     <option key={p} value={p}>{p}</option>
                                 ))}
                             </select>
