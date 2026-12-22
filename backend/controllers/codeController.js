@@ -48,7 +48,7 @@ export async function listCodes(req, res) {
   // syncableTotal: filter se mile codes mein kitne abhi sync ho sakte hain (bulk "Select all" ke Sync button ke liye)
   const counts = (await query(
     `SELECT count(*)::int AS n,
-            count(*) FILTER (WHERE c.campaign_id IS NOT NULL AND c.status = ANY(${params.length + 1}::text[])
+            count(*) FILTER (WHERE c.campaign_id IS NOT NULL AND c.status = ANY($${params.length + 1}::text[])
                                AND NOT (c.last_synced_at IS NOT NULL AND c.last_synced_at >= c.updated_at))::int AS syncable
        ${FROM_SQL} WHERE ${where}`, [...params, ELIGIBLE.sync])).rows[0];
   const total = counts.n;
