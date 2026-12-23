@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { platformApi } from "../../../services/platformApi";
-import { Banner, Modal, describeDiscount, fmtDate, fromLocalInput, toLocalInput } from "../ui";
-import DiscountConfigForm, { DEFAULT_CONFIG, configErrors, withDefaults } from "../DiscountConfigForm";
+import { Banner, describeDiscount, fmtDate, fromLocalInput, toLocalInput } from "../ui";
+import DiscountConfigForm, { DEFAULT_CONFIG, configErrors } from "../DiscountConfigForm";
 import InfluencerSelector from "../InfluencerSelector";
 import { useStaff } from "../useStaff";
 
@@ -44,7 +44,6 @@ export function CampaignDetailsFields({ value, onChange, lockStart = false }) {
 
 export default function CampaignWizard() {
   const navigate = useNavigate();
-  const [params] = useSearchParams();
   const staff = useStaff();
   const currency = staff?.currency || "INR";
   const [step, setStep] = useState(0);
@@ -57,8 +56,6 @@ export default function CampaignWizard() {
   const [previewing, setPreviewing] = useState(false);
   const [errors, setErrors] = useState([]);
   const [saving, setSaving] = useState("");
-  const [tplOpen, setTplOpen] = useState(false);
-  const [tplName, setTplName] = useState("");
   const [defaults, setDefaults] = useState(null);
 
   useEffect(() => {
@@ -68,18 +65,6 @@ export default function CampaignWizard() {
       setCodeSettings((c) => ({ ...c, prefix: c.prefix || s.defaultPrefix || "", style: s.defaultCodeStyle || c.style }));
     }).catch(() => setDefaults({}));
   }, []);
-
-  useEffect(() => {
-    const id = params.get("template");
-    if (!id) return;
-    platformApi.template(id).then(({ template }) => {
-      const c = template.config || {};
-      setDetails((d) => ({ ...d, campaignType: c.campaignType || d.campaignType, description: c.description || "", endsAt: c.durationDays ? plusDays(d.startsAt, c.durationDays) : d.endsAt }));
-      if (c.discountKind) setKind(c.discountKind);
-      if (c.discountConfig) setConfig(withDefaults(c.discountConfig));
-      if (c.codeSettings) setCodeSettings((s) => ({ ...s, ...c.codeSettings, style: c.codeSettings.style || s.style }));
-    }).catch((e) => setErrors([e.message]));
-  }, [params]);
 
   // Selection / format badle to preview dobara banao
   const previewKey = useMemo(() => JSON.stringify([assignments.map((a) => a.influencerId).sort(), codeSettings, kind, config.discountValue]), [assignments, codeSettings, kind, config.discountValue]);
@@ -135,28 +120,12 @@ export default function CampaignWizard() {
     }
   }
 
-  async function saveTemplate() {
-    try {
-      await platformApi.createTemplate({
-        name: tplName, description: details.description,
-        config: { campaignType: details.campaignType, description: details.description, discountKind: kind, discountConfig: config, codeSettings,
-          durationDays: details.endsAt ? Math.round((new Date(details.endsAt) - new Date(details.startsAt)) / 864e5) : null },
-      });
-      setTplOpen(false);
-      alert("Template saved.");
-    } catch (e) { alert(e.message); }
-  }
-
   const sample = (style) => (style === "random" ? `${codeSettings.prefix || "DIWALI"}-7KQ2MX` : style === "handle" ? `${codeSettings.prefix || "DIWALI"}-PRIYASTYLES${codeSettings.suffix}` : `${codeSettings.prefix || "DIW"}PRI${kind === "basic" ? config.discountValue : ""}`);
 
   return (
     <section className="dp-page">
       <div className="dp-page-header">
         <div><h2>Create campaign</h2><p>Campaign → influencers → one unique code each → launch.</p></div>
-        <div className="dp-actions">
-          <button type="button" className="dp-btn" onClick={() => navigate("/campaigns/templates")}>Start from template</button>
-          <button type="button" className="dp-btn" onClick={() => { setTplName(details.name ? `${details.name} template` : ""); setTplOpen(true); }}>Save as template</button>
-        </div>
       </div>
 
       <div className="dp-steps">
@@ -257,12 +226,6 @@ export default function CampaignWizard() {
         <button type="button" className="dp-btn" disabled={step === 0} onClick={() => { setErrors([]); setStep(step - 1); }}>Back</button>
         {step < STEPS.length - 1 && <button type="button" className="dp-btn primary" onClick={next}>Next: {STEPS[step + 1]}</button>}
       </div>
-
-      <Modal open={tplOpen} title="Save as template" onClose={() => setTplOpen(false)}
-        footer={<><button type="button" className="dp-btn" onClick={() => setTplOpen(false)}>Cancel</button><button type="button" className="dp-btn primary" disabled={!tplName.trim()} onClick={saveTemplate}>Save</button></>}>
-        <div className="dp-field"><label>Template name</label><input value={tplName} onChange={(e) => setTplName(e.target.value)} /></div>
-        <p className="dp-muted" style={{ margin: 0 }}>Saves the type, duration, discount rule and code format — not the dates or influencers.</p>
-      </Modal>
     </section>
   );
 }

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { platformApi, useApi } from "../../../services/platformApi";
-import { Banner, JobProgress, StatusBadge, describeDiscount, fmtDate } from "../ui";
+import { Banner, JobProgress, StatusBadge, fmtDate } from "../ui";
 import CodesTable from "../CodesTable";
 import { useStaff } from "../useStaff";
 
@@ -81,46 +81,6 @@ export function JobPage() {
             </tbody>
           </table>
         </div>
-      </div>
-    </section>
-  );
-}
-
-// ---------- Templates ----------
-export function TemplatesPage() {
-  const navigate = useNavigate();
-  const staff = useStaff();
-  const { data, loading, reload } = useApi("platform/templates");
-  const list = data?.templates || [];
-  async function remove(t) {
-    if (!window.confirm(`Delete template "${t.name}"?`)) return;
-    try { await platformApi.deleteTemplate(t.id); reload(); } catch (e) { alert(e.message); }
-  }
-  return (
-    <section className="dp-page">
-      <div className="dp-page-header">
-        <div><h2>Campaign templates</h2><p>Reuse a discount rule, duration and code format for new campaigns.</p></div>
-        <button type="button" className="dp-btn" onClick={() => navigate("/campaigns")}>← Campaigns</button>
-      </div>
-      <div className="dp-card">
-        {loading && <p className="dp-empty">Loading…</p>}
-        {!loading && list.length === 0 && <p className="dp-empty">No templates yet. Open a campaign (or the create wizard) and choose “Save as template”.</p>}
-        {list.map((t) => (
-          <div className="dp-list-row" key={t.id}>
-            <div>
-              <strong style={{ color: "var(--admin-text)" }}>{t.name}</strong>
-              <div className="dp-muted">
-                {describeDiscount(t.config.discountKind || "basic", t.config.discountConfig, staff?.currency)}
-                {t.config.durationDays ? ` · ${t.config.durationDays} days` : ""}
-                {t.config.codeSettings?.prefix ? ` · prefix ${t.config.codeSettings.prefix}` : ""} · by {t.created_by || "—"} on {fmtDate(t.created_at)}
-              </div>
-            </div>
-            <div className="dp-actions">
-              <button type="button" className="dp-btn primary small" onClick={() => navigate(`/campaigns/new?template=${t.id}`)}>Use template</button>
-              {staff?.role !== "viewer" && <button type="button" className="dp-btn danger small" onClick={() => remove(t)}>Delete</button>}
-            </div>
-          </div>
-        ))}
       </div>
     </section>
   );

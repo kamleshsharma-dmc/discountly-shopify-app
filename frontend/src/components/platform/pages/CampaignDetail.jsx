@@ -80,7 +80,6 @@ export default function CampaignDetail() {
     pause: { title: "Pause campaign?", body: `All ${live} live code(s) stop working right away. You can resume later.`, label: "Pause", danger: true, run: () => act("pause", {}, "Campaign paused.") },
     resume: { title: "Resume campaign?", body: "Codes in Shopify start working again until the end date.", label: "Resume", run: () => act("resume", {}, "Campaign resumed.") },
     complete: { title: "Complete campaign?", body: "Ends the campaign now and deactivates its codes. Reports and order history are kept.", label: "Complete", danger: true, run: () => act("complete", {}, "Campaign completed.") },
-    template: { title: "Save as template?", body: "Saves the type, duration, discount rule and code format for new campaigns.", label: "Save template", run: () => act("save-template", { name: `${c.name} template` }, "Template saved.") },
     delete: {
       title: "Delete draft campaign?", body: "This permanently deletes the draft and its unpublished codes.", label: "Delete", danger: true,
       run: async () => { try { await platformApi.deleteCampaign(c.id); navigate("/campaigns"); } catch (e) { setMessage({ tone: "critical", text: e.message }); setConfirm(null); } },
@@ -98,7 +97,6 @@ export default function CampaignDetail() {
           <div className="dp-actions">
             <button type="button" className="dp-btn" onClick={() => navigate(`/campaigns/${c.id}/edit`)}>Edit</button>
             <button type="button" className="dp-btn" onClick={() => setDup({ name: `${c.name} (copy)`, prefix: c.codeSettings?.prefix || "" })}>Duplicate</button>
-            <button type="button" className="dp-btn" onClick={() => setConfirm("template")}>Save as template</button>
             {c.status === "draft" && new Date(c.startsAt) > new Date() && <button type="button" className="dp-btn soft" onClick={() => setConfirm("schedule")}>Schedule</button>}
             {c.status === "draft" && <button type="button" className="dp-btn primary" onClick={() => setConfirm("activate")}>Activate now</button>}
             {isAdmin && ["active", "scheduled"].includes(c.status) && <button type="button" className="dp-btn" onClick={() => setConfirm("pause")}>Pause</button>}

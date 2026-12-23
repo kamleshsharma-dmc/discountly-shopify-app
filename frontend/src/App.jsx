@@ -61,11 +61,10 @@ import ReportsPage from "./components/platform/pages/ReportsPage";
 import AuditLogPage from "./components/platform/pages/AuditLogPage";
 import SettingsPage from "./components/platform/pages/SettingsPage";
 import InfluencerProfile from "./components/platform/pages/InfluencerProfile";
-import { CodesPage, JobPage, TemplatesPage } from "./components/platform/pages/SmallPages";
+import { CodesPage, JobPage } from "./components/platform/pages/SmallPages";
 
 const PLATFORM_TITLES = [
   ["/campaigns/new", "Create Campaign"],
-  ["/campaigns/templates", "Campaign Templates"],
   ["/campaigns/classic", "Campaigns (classic list)"],
   ["/campaigns/", "Campaign"],
   ["/codes", "Discount Codes"],
@@ -943,7 +942,7 @@ const handleDiscountSubmit = async (discountType, payload) => {
         {/* CAMPAIGN PLATFORM */}
         <Route path="/campaigns" element={<CampaignsPage />} />
         <Route path="/campaigns/new" element={<CampaignWizard />} />
-        <Route path="/campaigns/templates" element={<TemplatesPage />} />
+        <Route path="/campaigns/templates" element={<Navigate to="/campaigns" replace />} />
         <Route path="/campaigns/:id" element={<CampaignDetail />} />
         <Route path="/campaigns/:id/edit" element={<CampaignEdit />} />
         <Route path="/codes" element={<CodesPage />} />

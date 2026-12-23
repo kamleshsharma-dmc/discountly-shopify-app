@@ -95,10 +95,6 @@ export const platformApi = {
 
   audit: (f) => api(`platform/audit-logs${qs(f)}`),
   notificationsRead: (id) => api(id ? `platform/notifications/${id}/read` : "platform/notifications/read", { method: "POST" }),
-  templates: () => api("platform/templates"),
-  template: (id) => api(`platform/templates/${id}`),
-  createTemplate: (body) => api("platform/templates", { method: "POST", body }),
-  deleteTemplate: (id) => api(`platform/templates/${id}`, { method: "DELETE" }),
   settings: () => api("platform/settings"),
   saveSettings: (settings) => api("platform/settings", { method: "PUT", body: { settings } }),
   updateUser: (id, body) => api(`platform/settings/users/${id}`, { method: "PUT", body }),
