@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { platformApi, useApi } from "../../../services/platformApi";
 import { Banner, Stats, StatusBadge, fmtDate, money, num } from "../ui";
 import { useStaff } from "../useStaff";
+import SearchSelect from "../SearchSelect";
 import { isSafeAvatar } from "../../influencer/avatarImage";
 
 const PAGE_SIZE = 5;
@@ -77,10 +78,9 @@ export default function InfluencerProfile() {
             </div>
             {campaignOptions.length > 0 && (
               <div className="dp-toolbar" style={{ marginBottom: 0, marginLeft: "auto" }}>
-                <select aria-label="Filter by campaign" value={campaignFilter} onChange={(e) => { setCampaignFilter(e.target.value); setPage(1); }}>
-                  <option value="">All campaigns</option>
-                  {campaignOptions.map(([cid, name]) => <option key={cid} value={cid}>{name}</option>)}
-                </select>
+                <SearchSelect value={campaignFilter} onChange={(v) => { setCampaignFilter(v); setPage(1); }} ariaLabel="Filter by campaign"
+                  allLabel="All campaigns" searchPlaceholder="Search campaigns…"
+                  options={campaignOptions.map(([cid, name]) => ({ value: cid, label: name }))} />
               </div>
             )}
           </div>
