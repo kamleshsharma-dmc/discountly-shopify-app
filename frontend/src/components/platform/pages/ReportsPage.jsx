@@ -71,14 +71,14 @@ export default function ReportsPage() {
           <table className="dp-table">
             {tab === "campaigns" && (
               <>
-                <thead><tr><th>Campaign</th><th>Status</th><th>Runs</th><th className="num">Influencers</th><th className="num">Codes</th><th className="num">Orders</th><th className="num">Revenue</th><th className="num">Discount</th><th className="num">Commission</th></tr></thead>
-                <tbody>{rows.map((r) => <tr key={r.id}><td><Link className="dp-link" to={`/campaigns/${r.id}`}>{r.name}</Link></td><td><StatusBadge status={r.status} /></td><td className="muted">{fmtDate(r.starts_at)} → {r.ends_at ? fmtDate(r.ends_at) : "—"}</td><td className="num">{num(r.influencers)}</td><td className="num">{num(r.active_codes)}/{num(r.codes)}</td><td className="num">{num(r.orders)}</td><td className="num">{money(r.revenue, currency)}</td><td className="num">{money(r.discount, currency)}</td><td className="num">{money(r.commission, currency)}</td></tr>)}</tbody>
+                <thead><tr><th>Campaign</th><th>Status</th><th>Runs</th><th className="num">Influencers</th><th className="num">Codes</th><th className="num">Orders</th><th className="num">Revenue</th><th className="num">Discount</th></tr></thead>
+                <tbody>{rows.map((r) => <tr key={r.id}><td><Link className="dp-link" to={`/campaigns/${r.id}`}>{r.name}</Link></td><td><StatusBadge status={r.status} /></td><td className="muted">{fmtDate(r.starts_at)} → {r.ends_at ? fmtDate(r.ends_at) : "—"}</td><td className="num">{num(r.influencers)}</td><td className="num">{num(r.active_codes)}/{num(r.codes)}</td><td className="num">{num(r.orders)}</td><td className="num">{money(r.revenue, currency)}</td><td className="num">{money(r.discount, currency)}</td></tr>)}</tbody>
               </>
             )}
             {tab === "influencers" && (
               <>
-                <thead><tr><th>Influencer</th><th>Platform</th><th className="num">Campaigns</th><th className="num">Codes</th><th className="num">Orders</th><th className="num">Revenue</th><th className="num">Discount</th><th className="num">Commission</th></tr></thead>
-                <tbody>{rows.map((r) => <tr key={r.id}><td><Link className="dp-link" to={`/influencer/${r.id}`}>{r.name}</Link></td><td className="muted">{r.platform || "—"}{r.handle ? ` · @${r.handle}` : ""}</td><td className="num">{num(r.campaigns)}</td><td className="num">{num(r.codes)}</td><td className="num">{num(r.orders)}</td><td className="num">{money(r.revenue, currency)}</td><td className="num">{money(r.discount, currency)}</td><td className="num">{money(r.commission, currency)}</td></tr>)}</tbody>
+                <thead><tr><th>Influencer</th><th>Platform</th><th className="num">Campaigns</th><th className="num">Codes</th><th className="num">Orders</th><th className="num">Revenue</th><th className="num">Discount</th></tr></thead>
+                <tbody>{rows.map((r) => <tr key={r.id}><td><Link className="dp-link" to={`/influencer/${r.id}`}>{r.name}</Link></td><td className="muted">{r.platform || "—"}{r.handle ? ` · @${r.handle}` : ""}</td><td className="num">{num(r.campaigns)}</td><td className="num">{num(r.codes)}</td><td className="num">{num(r.orders)}</td><td className="num">{money(r.revenue, currency)}</td><td className="num">{money(r.discount, currency)}</td></tr>)}</tbody>
               </>
             )}
             {tab === "codes" && (
