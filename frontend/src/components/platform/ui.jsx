@@ -72,9 +72,9 @@ export function StatusBadge({ status }) {
   return <span className={`dp-badge ${TONES[status] || ""}`}>{label}</span>;
 }
 
-export function Stats({ items, six = false }) {
+export function Stats({ items, six = false, three = false }) {
   return (
-    <div className={`dp-stats${six ? " six" : ""}`}>
+    <div className={`dp-stats${six ? " six" : three ? " three" : ""}`}>
       {items.map((it) => (it.onClick ? (
         // Clickable stat: card pe click karke detail list kholo
         <button type="button" className="dp-stat is-clickable" key={it.label} onClick={it.onClick} title={it.title || `View ${it.label.toLowerCase()}`}>

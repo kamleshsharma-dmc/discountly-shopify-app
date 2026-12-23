@@ -55,11 +55,10 @@ export default function ReportsPage() {
           )}
         </div>
       </div>
-      <Stats items={[
+      <Stats three items={[
         { label: "Orders", value: num(s.orders) },
         { label: "Revenue", value: money(s.revenue, currency) },
         { label: "Discount given", value: money(s.discount, currency) },
-        { label: "Commission", value: money(s.commission, currency) },
       ]} />
       <div className="dp-card"><h3>Revenue, orders and discount over time</h3><TrendChart rows={trends.data?.rows || []} series={[{ key: "revenue", label: "Revenue" }, { key: "orders", label: "Orders" }, { key: "discount", label: "Discount" }]} /></div>
       <div className="dp-card">
