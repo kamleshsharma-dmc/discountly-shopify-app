@@ -188,5 +188,12 @@
 .dp-alert-panel.ok { border-left-color: #2e9e64; }
 .dp-alert-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
 .dp-alert-panel-head h4 { margin: 0; font-size: 14px; }
+/* Clickable badge ("OK" / "All clear") — click par alert hide hota hai */
+.dp-badge-btn { border: 0; font-family: inherit; cursor: pointer; transition: filter 0.15s ease, transform 0.15s ease; }
+.dp-badge-btn:hover { filter: brightness(0.95); transform: translateY(-1px); }
+.dp-badge-btn:focus-visible { outline: 2px solid var(--admin-accent, #5b5bd6); outline-offset: 2px; }
+.dp-dismissing { animation: dp-dismiss 0.3s ease forwards; pointer-events: none; }
+@keyframes dp-dismiss { to { opacity: 0; transform: scale(0.96) translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) { .dp-dismissing { animation-duration: 0.01ms; } }
 .dp-alert-rows { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; }
 .dp-alert-rows li { overflow-wrap: anywhere; }

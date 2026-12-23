@@ -18,13 +18,20 @@ function daysSince(iso, now) {
 }
 const JOB_LABEL = { publish: "Publish", activate: "Activate", deactivate: "Deactivate", delete: "Delete", sync: "Sync", update_rules: "Rule update", import_orders: "Order import" };
 
-function Panel({ tone, title, count, description, children, more }) {
+// Hide kiye gaye alerts sirf memory mein: page refresh / login par sab wapas dikhte hain
+const hidden = { card: false, panels: new Set() };
+
+function Panel({ id, tone, title, count, description, children, more, closing, onDismiss, onClosed }) {
   const active = count > 0;
+  if (!active && hidden.panels.has(id)) return null;
   return (
-    <div className={`dp-alert-panel ${active ? tone : "ok"}`}>
+    <div className={`dp-alert-panel ${active ? tone : "ok"}${closing ? " dp-dismissing" : ""}`}
+      onAnimationEnd={(e) => { if (closing && e.target === e.currentTarget) onClosed(id); }}>
       <div className="dp-alert-panel-head">
         <h4>{title}</h4>
-        <span className={`dp-badge ${active ? (tone === "critical" ? "red" : tone === "warning" ? "amber" : "blue") : "green"}`}>{active ? count : "OK"}</span>
+        {active
+          ? <span className={`dp-badge ${tone === "critical" ? "red" : tone === "warning" ? "amber" : "blue"}`}>{count}</span>
+          : <button type="button" className="dp-badge green dp-badge-btn" title="Hide this alert" onClick={() => onDismiss(id)}>OK</button>}
       </div>
       {active ? (
         <>
@@ -42,8 +49,14 @@ function Panel({ tone, title, count, description, children, more }) {
 /** Dashboard alerts: ending soon, unused codes, failed code operations, campaigns needing attention */
 export default function DashboardAlerts({ alerts, loading }) {
   const [now] = useState(() => Date.now()); // render pure rahe
+  const [closing, setClosing] = useState({}); // { card: true, ending: true, ... } jo abhi animate ho rahe hain
+  const startClose = (key) => setClosing((c) => ({ ...c, [key]: true }));
+  const finishClose = (key) => {
+    if (key === "card") hidden.card = true; else hidden.panels.add(key);
+    setClosing((c) => { const next = { ...c }; delete next[key]; return next; });
+  };
   if (!alerts) {
-    return loading ? <div className="dp-card dp-muted">Checking alerts…</div> : null;
+    return loading && !hidden.card ? <div className="dp-card dp-muted">Checking alerts…</div> : null;
   }
   const a = alerts;
   const t = a.thresholds || { endingSoonDays: 7, zeroUsageDays: 3, staleDays: 7 };
@@ -55,15 +68,28 @@ export default function DashboardAlerts({ alerts, loading }) {
   const failedJobs = a.failedJobs || [];
   const attention = a.attentionCampaigns || [];
   const total = ending.length + unusedCount + failedCodeCount + failedJobs.length + attention.length;
+  const counts = { ending: ending.length, unused: unusedCount, failed: failedCodeCount + failedJobs.length, attention: attention.length };
+  // Saare OK panels hide ho gaye (ya "All clear" click hua) to poora card hide
+  const allPanelsHidden = Object.entries(counts).every(([k, n]) => n === 0 && hidden.panels.has(k));
+  if (total === 0 && (hidden.card || allPanelsHidden)) return null;
+  // Aakhri OK panel hide ho raha ho to poora card animate karke hide karo
+  const dismissPanel = (key) => {
+    const othersVisible = Object.keys(counts).some((k) => k !== key && !hidden.panels.has(k));
+    startClose(total === 0 && !othersVisible ? "card" : key);
+  };
+  const panel = { onDismiss: dismissPanel, onClosed: finishClose };
 
   return (
-    <div className="dp-card">
+    <div className={`dp-card${closing.card ? " dp-dismissing" : ""}`}
+      onAnimationEnd={(e) => { if (closing.card && e.target === e.currentTarget) finishClose("card"); }}>
       <div className="dp-card-header">
         <h3>Alerts</h3>
-        <span className={`dp-badge ${total ? "amber" : "green"}`}>{total ? `${total} need${total === 1 ? "s" : ""} attention` : "All clear"}</span>
+        {total
+          ? <span className="dp-badge amber">{`${total} need${total === 1 ? "s" : ""} attention`}</span>
+          : <button type="button" className="dp-badge green dp-badge-btn" title="Hide alerts" onClick={() => startClose("card")}>All clear</button>}
       </div>
       <div className="dp-alert-grid">
-        <Panel tone={ending.some((c) => new Date(c.ends_at) - now < DAY) ? "critical" : "warning"}
+        <Panel {...panel} id="ending" closing={!!closing.ending} tone={ending.some((c) => new Date(c.ends_at) - now < DAY) ? "critical" : "warning"}
           title="Campaigns ending soon" count={ending.length}
           description={`Ending in the next ${t.endingSoonDays} days. Their codes stop working automatically.`}>
           {ending.slice(0, SHOW).map((c) => (
@@ -74,7 +100,7 @@ export default function DashboardAlerts({ alerts, loading }) {
           ))}
         </Panel>
 
-        <Panel tone="info" title="Discount codes with no usage" count={unusedCount}
+        <Panel {...panel} id="unused" closing={!!closing.unused} tone="info" title="Discount codes with no usage" count={unusedCount}
           description={`Live for ${t.zeroUsageDays}+ days without a single order.`}
           more={unusedCount > SHOW && <Link className="dp-link" to="/codes?status=Active">View all {unusedCount} →</Link>}>
           {unused.slice(0, SHOW).map((z) => (
@@ -87,7 +113,7 @@ export default function DashboardAlerts({ alerts, loading }) {
           ))}
         </Panel>
 
-        <Panel tone="critical" title="Failed code operations" count={failedCodeCount + failedJobs.length}
+        <Panel {...panel} id="failed" closing={!!closing.failed} tone="critical" title="Failed code operations" count={failedCodeCount + failedJobs.length}
           description="Codes Shopify rejected and bulk jobs that didn't fully finish."
           more={failedCodeCount > 0 && <Link className="dp-link" to="/codes?status=Failed">Review all {failedCodeCount} failed code{failedCodeCount === 1 ? "" : "s"} →</Link>}>
           {failedJobs.slice(0, SHOW).map((j) => (
@@ -106,7 +132,7 @@ export default function DashboardAlerts({ alerts, loading }) {
           ))}
         </Panel>
 
-        <Panel tone="warning" title="Campaigns that need attention" count={attention.length}
+        <Panel {...panel} id="attention" closing={!!closing.attention} tone="warning" title="Campaigns that need attention" count={attention.length}
           description="Errors, campaigns without live codes, or ones left paused or in draft."
           more={attention.length > SHOW && <Link className="dp-link" to="/campaigns">All campaigns →</Link>}>
           {attention.slice(0, SHOW).map((c) => (
