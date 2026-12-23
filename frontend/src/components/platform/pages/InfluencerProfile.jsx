@@ -61,14 +61,6 @@ export default function InfluencerProfile() {
             </div>
           </div>
         </div>
-        {campaignOptions.length > 0 && (
-          <div className="dp-toolbar" style={{ marginBottom: 0 }}>
-            <select aria-label="Filter by campaign" value={campaignFilter} onChange={(e) => { setCampaignFilter(e.target.value); setPage(1); }}>
-              <option value="">All campaigns</option>
-              {campaignOptions.map(([cid, name]) => <option key={cid} value={cid}>{name}</option>)}
-            </select>
-          </div>
-        )}
       </div>
       <Stats items={[
         { label: "Campaigns", value: num(filterOn ? 1 : campaignOptions.length) },
@@ -78,8 +70,20 @@ export default function InfluencerProfile() {
       ]} />
       <div className="dp-grid-2 dp-grid-aside">
         <div className="dp-card">
-          <h3>Campaigns & codes</h3>
-          <p className="dp-sub">Every campaign this influencer is part of, with their code and its performance.</p>
+          <div className="dp-card-header" style={{ alignItems: "flex-start" }}>
+            <div>
+              <h3>Campaigns & codes</h3>
+              <p className="dp-sub" style={{ marginBottom: 0 }}>Every campaign this influencer is part of, with their code and its performance.</p>
+            </div>
+            {campaignOptions.length > 0 && (
+              <div className="dp-toolbar" style={{ marginBottom: 0, marginLeft: "auto" }}>
+                <select aria-label="Filter by campaign" value={campaignFilter} onChange={(e) => { setCampaignFilter(e.target.value); setPage(1); }}>
+                  <option value="">All campaigns</option>
+                  {campaignOptions.map(([cid, name]) => <option key={cid} value={cid}>{name}</option>)}
+                </select>
+              </div>
+            )}
+          </div>
           <div className="dp-table-wrap">
             <table className="dp-table">
               <thead><tr><th>Campaign</th><th>Code</th><th>Status</th><th>Commission</th><th className="num">Orders</th><th className="num">Revenue</th><th className="num">Discount</th><th className="num">Earned</th></tr></thead>
