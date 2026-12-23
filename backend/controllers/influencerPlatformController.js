@@ -1,6 +1,6 @@
 import { query, withTransaction } from "../db/pool.js";
 import { isValidId, mapInfluencer } from "../db/repositories/helpers.js";
-import { ORDER_STATS_SQL, getCampaign } from "../db/repositories/campaigns.js";
+import { ORDER_STATS_SQL, getCampaign, refreshTimeStatuses } from "../db/repositories/campaigns.js";
 import { summary, toCsv, influencerPerformance } from "../db/repositories/reports.js";
 import { logAudit } from "../db/repositories/audit.js";
 import { actorOf } from "../middleware/roles.js";
@@ -18,6 +18,7 @@ export async function getInfluencerProfile(req, res) {
   if (!isValidId(req.params.id)) return fail(res, 400, "Invalid influencer ID.");
   const row = (await query("SELECT * FROM influencers WHERE shop = $1 AND id = $2", [req.shop, req.params.id])).rows[0];
   if (!row) return fail(res, 404, "Influencer not found.");
+  await refreshTimeStatuses(req.shop); // end time nikal gaya ho to codes "Expired" dikhein
   const [stats, codes, orders] = await Promise.all([
     summary(req.shop, { influencerId: row.id }),
     query(
