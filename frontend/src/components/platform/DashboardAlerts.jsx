@@ -19,18 +19,21 @@ function daysSince(iso, now) {
 const JOB_LABEL = { publish: "Publish", activate: "Activate", deactivate: "Deactivate", delete: "Delete", sync: "Sync", update_rules: "Rule update", import_orders: "Order import" };
 
 // Hide kiye gaye alerts sirf memory mein: page refresh / login par sab wapas dikhte hain
-const hidden = { card: false, panels: new Set() };
+// (panel id -> hide karte waqt ka count). Count usse badhe to naya alert aaya hai, panel wapas dikhta hai
+const hidden = new Map();
+const PANEL_COUNT = 4;
+const isHidden = (id, count) => hidden.has(id) && count <= hidden.get(id);
 
 function Panel({ id, tone, title, count, description, children, more, closing, onDismiss, onClosed }) {
   const active = count > 0;
-  if (!active && hidden.panels.has(id)) return null;
+  if (isHidden(id, count)) return null;
   return (
     <div className={`dp-alert-panel ${active ? tone : "ok"}${closing ? " dp-dismissing" : ""}`}
       onAnimationEnd={(e) => { if (closing && e.target === e.currentTarget) onClosed(id); }}>
       <div className="dp-alert-panel-head">
         <h4>{title}</h4>
         {active
-          ? <span className={`dp-badge ${tone === "critical" ? "red" : tone === "warning" ? "amber" : "blue"}`}>{count}</span>
+          ? <button type="button" className={`dp-badge ${tone === "critical" ? "red" : tone === "warning" ? "amber" : "blue"} dp-badge-btn`} title="Hide this alert" aria-label={`Hide alert: ${title} (${count})`} onClick={() => onDismiss(id)}>{count}</button>
           : <button type="button" className="dp-badge green dp-badge-btn" title="Hide this alert" onClick={() => onDismiss(id)}>OK</button>}
       </div>
       {active ? (
@@ -51,12 +54,8 @@ export default function DashboardAlerts({ alerts, loading }) {
   const [now] = useState(() => Date.now()); // render pure rahe
   const [closing, setClosing] = useState({}); // { card: true, ending: true, ... } jo abhi animate ho rahe hain
   const startClose = (key) => setClosing((c) => ({ ...c, [key]: true }));
-  const finishClose = (key) => {
-    if (key === "card") hidden.card = true; else hidden.panels.add(key);
-    setClosing((c) => { const next = { ...c }; delete next[key]; return next; });
-  };
   if (!alerts) {
-    return loading && !hidden.card ? <div className="dp-card dp-muted">Checking alerts…</div> : null;
+    return loading && hidden.size < PANEL_COUNT ? <div className="dp-card dp-muted">Checking alerts…</div> : null;
   }
   const a = alerts;
   const t = a.thresholds || { endingSoonDays: 7, zeroUsageDays: 3, staleDays: 7 };
@@ -67,16 +66,16 @@ export default function DashboardAlerts({ alerts, loading }) {
   const failedCodeCount = a.failedCodes || 0;
   const failedJobs = a.failedJobs || [];
   const attention = a.attentionCampaigns || [];
-  const total = ending.length + unusedCount + failedCodeCount + failedJobs.length + attention.length;
   const counts = { ending: ending.length, unused: unusedCount, failed: failedCodeCount + failedJobs.length, attention: attention.length };
-  // Saare OK panels hide ho gaye (ya "All clear" click hua) to poora card hide
-  const allPanelsHidden = Object.entries(counts).every(([k, n]) => n === 0 && hidden.panels.has(k));
-  if (total === 0 && (hidden.card || allPanelsHidden)) return null;
-  // Aakhri OK panel hide ho raha ho to poora card animate karke hide karo
-  const dismissPanel = (key) => {
-    const othersVisible = Object.keys(counts).some((k) => k !== key && !hidden.panels.has(k));
-    startClose(total === 0 && !othersVisible ? "card" : key);
+  const visible = Object.keys(counts).filter((k) => !isHidden(k, counts[k]));
+  if (visible.length === 0) return null; // saare panels hide ho gaye to poora card hide
+  const total = visible.reduce((sum, k) => sum + counts[k], 0); // sirf dikh rahe panels ka count
+  const finishClose = (key) => {
+    (key === "card" ? Object.keys(counts) : [key]).forEach((k) => hidden.set(k, counts[k]));
+    setClosing((c) => { const next = { ...c }; delete next[key]; return next; });
   };
+  // Aakhri panel hide ho raha ho to poora card animate karke hide karo
+  const dismissPanel = (key) => startClose(visible.some((k) => k !== key && !closing[k]) ? key : "card");
   const panel = { onDismiss: dismissPanel, onClosed: finishClose };
 
   return (
@@ -85,7 +84,7 @@ export default function DashboardAlerts({ alerts, loading }) {
       <div className="dp-card-header">
         <h3>Alerts</h3>
         {total
-          ? <span className="dp-badge amber">{`${total} need${total === 1 ? "s" : ""} attention`}</span>
+          ? <button type="button" className="dp-badge amber dp-badge-btn" title="Hide alerts" onClick={() => startClose("card")}>{`${total} need${total === 1 ? "s" : ""} attention`}</button>
           : <button type="button" className="dp-badge green dp-badge-btn" title="Hide alerts" onClick={() => startClose("card")}>All clear</button>}
       </div>
       <div className="dp-alert-grid">

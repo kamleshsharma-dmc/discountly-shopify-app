@@ -188,7 +188,7 @@
 .dp-alert-panel.ok { border-left-color: #2e9e64; }
 .dp-alert-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
 .dp-alert-panel-head h4 { margin: 0; font-size: 14px; }
-/* Clickable badge ("OK" / "All clear") — click par alert hide hota hai */
+/* Clickable badge ("OK" / count / "All clear" / "N need attention") — click par alert hide hota hai */
 .dp-badge-btn { border: 0; font-family: inherit; cursor: pointer; transition: filter 0.15s ease, transform 0.15s ease; }
 .dp-badge-btn:hover { filter: brightness(0.95); transform: translateY(-1px); }
 .dp-badge-btn:focus-visible { outline: 2px solid var(--admin-accent, #5b5bd6); outline-offset: 2px; }
