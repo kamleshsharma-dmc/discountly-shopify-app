@@ -320,15 +320,24 @@
     }
 }
 
-/* Desktop: wrapper ko sticky rakho taaki page scroll par sidebar fixed rahe */
+/* Desktop: sidebar viewport par fixed rahe; menu lamba ho to andar hi scroll ho */
 .admin-sidebar-wrapper {
-    position: sticky;
+    position: fixed;
     top: 0;
+    bottom: 0;
+    left: 0;
     z-index: 25;
-    align-self: flex-start;
-    flex: 0 0 auto;
-    height: 100vh;
-    height: 100dvh;
+    width: 252px;
+}
+
+.admin-sidebar-wrapper .admin-sidebar {
+    position: relative;
+    height: 100%;
+    max-height: 100%;
+}
+
+.admin-sidebar-wrapper + .admin-main {
+    margin-left: 252px;
 }
 
 /* ========================================
@@ -352,6 +361,10 @@
         visibility: visible;
         transition: transform 220ms ease, visibility 0s;
         box-shadow: 0 18px 48px rgba(15, 18, 38, 0.28);
+    }
+
+    .admin-sidebar-wrapper + .admin-main {
+        margin-left: 0;
     }
 
     .admin-sidebar {
