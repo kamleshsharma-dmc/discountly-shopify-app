@@ -112,7 +112,7 @@ code {
   --admin-layout-bg: #f5f6fb;
   --admin-surface: #fff;
   --admin-surface-raised: #fff;
-  --admin-header-surface: rgba(255, 255, 255, 0.92);
+  --admin-header-surface: #fff;
   --admin-surface-muted: #f5f5fa;
   --admin-text: #252938;
   --admin-text-secondary: #697084;
@@ -132,7 +132,7 @@ code {
   --admin-layout-bg: #101117;
   --admin-surface: #11121c;
   --admin-surface-raised: #1b1c28;
-  --admin-header-surface: rgba(17, 18, 27, 0.96);
+  --admin-header-surface: #11121b;
   --admin-surface-muted: rgba(255, 255, 255, 0.06);
   --admin-text: #f1f2f6;
   --admin-text-secondary: #c5c6d4;

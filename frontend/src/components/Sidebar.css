@@ -320,6 +320,17 @@
     }
 }
 
+/* Desktop: wrapper ko sticky rakho taaki page scroll par sidebar fixed rahe */
+.admin-sidebar-wrapper {
+    position: sticky;
+    top: 0;
+    z-index: 25;
+    align-self: flex-start;
+    flex: 0 0 auto;
+    height: 100vh;
+    height: 100dvh;
+}
+
 /* ========================================
    TABLET & MOBILE — off-canvas drawer
    (TopMenu ka hamburger button kholta hai)
