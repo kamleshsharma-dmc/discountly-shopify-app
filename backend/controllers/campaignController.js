@@ -9,7 +9,7 @@ import { actorOf } from "../middleware/roles.js";
 import { enqueueJob } from "../services/jobService.js";
 import { generateCodes, takenCodes, validateCodes } from "../services/codeGenerator.js";
 import {
-  DISCOUNT_KINDS, validateDiscountConfig, buildDiscountInput, updateCampaignDiscount,
+  DISCOUNT_KINDS, validateDiscountConfig, buildDiscountInput, updateCampaignDiscount, listRedeemCodes,
   setCampaignWindow, deactivateCampaignDiscount, legacyDiscountType,
 } from "../services/campaignDiscountService.js";
 
@@ -105,15 +105,33 @@ export async function listCampaigns(req, res) {
   return res.json({ success: true, campaigns });
 }
 
+/** Har code kitni baar use hua (Shopify se). Shopify slow/fail ho to null: page orders ka count dikhata hai */
+async function shopifyUsage(campaign) {
+  if (!campaign.shopifyDiscountId) return null;
+  let timer;
+  const timeout = new Promise((resolve) => { timer = setTimeout(() => resolve(null), 4000); });
+  try {
+    return await Promise.race([listRedeemCodes(campaign.shopifyDiscountId), timeout]);
+  } catch (error) {
+    console.error("Code usage fetch error:", error.message);
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function getCampaignDetail(req, res) {
   await refreshTimeStatuses(req.shop);
   const campaign = await getCampaign(req.params.id);
   if (!campaign) return fail(res, 404, "Campaign not found.");
-  const [stats, codes, jobs] = await Promise.all([
+  const [stats, codeRows, jobs, usage] = await Promise.all([
     summary(req.shop, { campaignId: campaign.id }),
     listCampaignCodes(campaign.id),
     query("SELECT * FROM bulk_jobs WHERE campaign_id = $1 ORDER BY created_at DESC LIMIT 10", [campaign.id]).then((r) => r.rows),
+    shopifyUsage(campaign),
   ]);
+  // Shopify ka count thoda der se update hota hai, isliye orders se kam kabhi na dikhe
+  const codes = codeRows.map((c) => ({ ...c, used: Math.max(usage?.get(String(c.code).toUpperCase())?.usedCount ?? 0, Number(c.orders)) }));
   const codeStats = codes.reduce((acc, c) => { acc[c.status] = (acc[c.status] || 0) + 1; acc.total += 1; return acc; }, { total: 0 });
   return res.json({
     success: true, campaign, codes, jobs, codeStats,

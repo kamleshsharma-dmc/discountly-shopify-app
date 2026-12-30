@@ -170,7 +170,7 @@ export default function CampaignDetail() {
         </>
       )}
 
-      {tab === "influencers" && <InfluencersTab campaign={c} codes={codes} currency={currency} canEdit={canEdit} onChanged={reload} />}
+      {tab === "influencers" && <InfluencersTab campaign={c} codes={codes} totalUsed={data.codes.reduce((sum, x) => sum + (x.used ?? x.orders), 0)} currency={currency} canEdit={canEdit} onChanged={reload} />}
       {tab === "codes" && <CodesTable key={influencerFilter} campaignId={c.id} influencerId={influencerFilter} currency={currency} onChanged={reload} showCampaign={false} />}
       {tab === "performance" && <PerformanceTab campaign={c} currency={currency} influencerId={influencerFilter} />}
       {tab === "activity" && <div className="dp-card"><AuditList entityType="campaign" entityId={c.id} /></div>}
@@ -198,7 +198,8 @@ export default function CampaignDetail() {
   );
 }
 
-function InfluencersTab({ campaign, codes, currency, canEdit, onChanged }) {
+function InfluencersTab({ campaign, codes, totalUsed, currency, canEdit, onChanged }) {
+  const limit = campaign.discountConfig?.limitTotalUses ? Number(campaign.discountConfig.usageLimit) : 0;
   const [error, setError] = useState("");
 
   async function remove(code) {
@@ -210,18 +211,20 @@ function InfluencersTab({ campaign, codes, currency, canEdit, onChanged }) {
     <div className="dp-card">
       <div className="dp-card-header">
         <h3>{codes.length} influencer(s)</h3>
+        {limit > 0 && <span className="dp-muted">{num(totalUsed)} of {num(limit)} total uses{codes.length > 1 ? " · limit is shared by all codes" : ""}</span>}
       </div>
       {error && <p className="dp-error-text">{error}</p>}
       <div className="dp-table-wrap">
         <table className="dp-table">
-          <thead><tr><th>Influencer</th><th>Code</th><th>Status</th><th className="num">Orders</th><th className="num">Revenue</th>{canEdit && <th />}</tr></thead>
+          <thead><tr><th>Influencer</th><th>Code</th><th>Status</th><th className="num">Used</th><th className="num">Orders</th><th className="num">Revenue</th>{canEdit && <th />}</tr></thead>
           <tbody>
-            {codes.length === 0 && <tr><td colSpan={6} className="dp-empty">No influencers yet.</td></tr>}
+            {codes.length === 0 && <tr><td colSpan={7} className="dp-empty">No influencers yet.</td></tr>}
             {codes.map((c) => (
               <tr key={c.id}>
                 <td><Link className="dp-link" to={`/influencer/${c.influencerId}`}>{c.influencerName}</Link>{c.influencerHandle && <div className="muted">@{c.influencerHandle}</div>}</td>
                 <td><code>{c.code}</code></td>
                 <td><StatusBadge status={c.status} /></td>
+                <td className="num">{num(c.used ?? c.orders)}{limit > 0 && `/${num(limit)}`}</td>
                 <td className="num">{num(c.orders)}</td>
                 <td className="num">{money(c.revenue, currency)}</td>
                 {canEdit && (
