@@ -222,12 +222,12 @@ export default function DiscountConfigForm({ kind, onKindChange, value, onChange
       <div className="dp-grid-even">
         <div className="dp-card dp-form">
           <h3>Usage limits</h3>
-          <label className="dp-check"><input type="checkbox" checked={c.limitTotalUses} onChange={(e) => set({ limitTotalUses: e.target.checked })} />Limit total uses of this campaign’s discount</label>
+          <label className="dp-check"><input type="checkbox" checked={c.limitTotalUses} onChange={(e) => set({ limitTotalUses: e.target.checked })} />Limit how many times each code can be used</label>
           {c.limitTotalUses && (
-            <div className="dp-field"><label>Total uses (all codes together)</label><input type="number" min="1" value={c.usageLimit} onChange={(e) => set({ usageLimit: e.target.value })} /></div>
+            <div className="dp-field"><label>Uses per code</label><input type="number" min="1" value={c.usageLimit} onChange={(e) => set({ usageLimit: e.target.value })} /></div>
           )}
           <label className="dp-check"><input type="checkbox" checked={c.appliesOncePerCustomer} onChange={(e) => set({ appliesOncePerCustomer: e.target.checked })} />Limit to one use per customer</label>
-          <p className="dp-muted" style={{ margin: 0 }}>Shopify applies usage limits to the campaign’s shared discount, so the total is across all influencer codes.</p>
+          <p className="dp-muted" style={{ margin: 0 }}>Limits apply to each influencer code separately. With a limit of 10, every code can be used 10 times.</p>
         </div>
         <div className="dp-card dp-form">
           <h3>Customer eligibility</h3>

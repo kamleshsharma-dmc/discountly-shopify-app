@@ -261,6 +261,23 @@ export async function fetchCampaignDiscount(id) {
   return data.codeDiscountNode ? nodeState(data.codeDiscountNode) : null;
 }
 
+/** Shopify mein set usage limit (har code par alag lagti hai). null = unlimited, undefined = discount nahi mila */
+export async function fetchUsageLimit(discountId) {
+  const data = await shopifyGraphQL(
+    `query($id: ID!) {
+      codeDiscountNode(id: $id) {
+        codeDiscount {
+          ... on DiscountCodeBasic { usageLimit }
+          ... on DiscountCodeBxgy { usageLimit }
+          ... on DiscountCodeFreeShipping { usageLimit }
+        }
+      }
+    }`,
+    { id: discountId }
+  );
+  return data.codeDiscountNode?.codeDiscount?.usageLimit;
+}
+
 /** Discount ke saare redeem codes: Map(CODE -> { id, usedCount }) */
 export async function listRedeemCodes(discountId) {
   const out = new Map();

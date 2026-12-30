@@ -42,7 +42,7 @@ Migration `002_campaign_platform.sql` server start par apne aap chalti hai. Isse
 
 ### Shopify ki limits (client ko batayein)
 - Shopify code discounts mein **"maximum discount amount" cap nahi hota**. Iske liye Shopify Function banana padega.
-- Campaign ka usage limit **poore campaign** par lagta hai (saare codes milakar), kyunki codes ek shared discount par hain. "Ek customer ek baar" wala limit support hota hai.
+- Campaign ka usage limit **har code par alag** lagta hai (limit 10 = har code 10 baar), Shopify ka yahi niyam hai. "Ek customer ek baar" wala limit bhi har code par alag lagta hai.
 - Jin codes par orders aa chuke hain unhe delete nahi kiya ja sakta (reports ka data bachane ke liye). Unhe deactivate karein.
 - Agar campaign ke saare live codes deactivate kar diye jaayein, to poora campaign "paused" ho jaata hai.
 

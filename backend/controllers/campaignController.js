@@ -9,7 +9,7 @@ import { actorOf } from "../middleware/roles.js";
 import { enqueueJob } from "../services/jobService.js";
 import { generateCodes, takenCodes, validateCodes } from "../services/codeGenerator.js";
 import {
-  DISCOUNT_KINDS, validateDiscountConfig, buildDiscountInput, updateCampaignDiscount, listRedeemCodes,
+  DISCOUNT_KINDS, validateDiscountConfig, buildDiscountInput, updateCampaignDiscount, listRedeemCodes, fetchUsageLimit,
   setCampaignWindow, deactivateCampaignDiscount, legacyDiscountType,
 } from "../services/campaignDiscountService.js";
 
@@ -105,13 +105,15 @@ export async function listCampaigns(req, res) {
   return res.json({ success: true, campaigns });
 }
 
-/** Har code kitni baar use hua (Shopify se). Shopify slow/fail ho to null: page orders ka count dikhata hai */
+/** Har code kitni baar use hua + usage limit (Shopify se). Shopify slow/fail ho to null: page apna saved data dikhata hai */
 async function shopifyUsage(campaign) {
   if (!campaign.shopifyDiscountId) return null;
   let timer;
   const timeout = new Promise((resolve) => { timer = setTimeout(() => resolve(null), 4000); });
   try {
-    return await Promise.race([listRedeemCodes(campaign.shopifyDiscountId), timeout]);
+    const fetched = Promise.all([listRedeemCodes(campaign.shopifyDiscountId), fetchUsageLimit(campaign.shopifyDiscountId)])
+      .then(([codes, limit]) => ({ codes, limit }));
+    return await Promise.race([fetched, timeout]);
   } catch (error) {
     console.error("Code usage fetch error:", error.message);
     return null;
@@ -131,7 +133,11 @@ export async function getCampaignDetail(req, res) {
     shopifyUsage(campaign),
   ]);
   // Shopify ka count thoda der se update hota hai, isliye orders se kam kabhi na dikhe
-  const codes = codeRows.map((c) => ({ ...c, used: Math.max(usage?.get(String(c.code).toUpperCase())?.usedCount ?? 0, Number(c.orders)) }));
+  const codes = codeRows.map((c) => ({ ...c, used: Math.max(usage?.codes.get(String(c.code).toUpperCase())?.usedCount ?? 0, Number(c.orders)) }));
+  // Limit Shopify admin mein seedha badli gayi ho to wahi dikhe (aur Edit save karne par hate nahi)
+  if (usage && usage.limit !== undefined) {
+    campaign.discountConfig = { ...campaign.discountConfig, limitTotalUses: usage.limit !== null, usageLimit: usage.limit ?? "" };
+  }
   const codeStats = codes.reduce((acc, c) => { acc[c.status] = (acc[c.status] || 0) + 1; acc.total += 1; return acc; }, { total: 0 });
   return res.json({
     success: true, campaign, codes, jobs, codeStats,

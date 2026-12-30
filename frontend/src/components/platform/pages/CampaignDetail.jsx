@@ -149,7 +149,7 @@ export default function CampaignDetail() {
                 <dt>Type</dt><dd>{c.campaignType}</dd>
                 <dt>Description</dt><dd>{c.description || "—"}</dd>
                 <dt>Discount</dt><dd>{describeDiscount(c.discountKind, c.discountConfig, currency)}</dd>
-                <dt>Usage</dt><dd>{c.discountConfig?.limitTotalUses ? `${c.discountConfig.usageLimit} total uses` : "Unlimited"}{c.discountConfig?.appliesOncePerCustomer ? " · once per customer" : ""}</dd>
+                <dt>Usage</dt><dd>{c.discountConfig?.limitTotalUses ? `${c.discountConfig.usageLimit} uses per code` : "Unlimited"}{c.discountConfig?.appliesOncePerCustomer ? " · once per customer" : ""}</dd>
                 <dt>Code format</dt><dd>{c.codeSettings?.prefix || "(no prefix)"} · {c.codeSettings?.style || "legacy"}</dd>
                 <dt>Shopify</dt><dd>{c.shopifyDiscountId ? `Discount #${c.shopifyDiscountId.split("/").pop()} (${c.shopifyStatus || "—"})` : "Not in Shopify yet"}</dd>
                 <dt>Created</dt><dd>{c.createdBy || "—"} · {fmtDate(c.createdAt, true)}</dd>
@@ -168,7 +168,7 @@ export default function CampaignDetail() {
         </>
       )}
 
-      {tab === "influencers" && <InfluencersTab campaign={c} codes={codes} totalUsed={data.codes.reduce((sum, x) => sum + (x.used ?? x.orders), 0)} currency={currency} canEdit={canEdit} onChanged={reload} />}
+      {tab === "influencers" && <InfluencersTab campaign={c} codes={codes} currency={currency} canEdit={canEdit} onChanged={reload} />}
       {tab === "performance" && <PerformanceTab campaign={c} currency={currency} influencerId={influencerFilter} />}
       {tab === "activity" && <div className="dp-card"><AuditList entityType="campaign" entityId={c.id} /></div>}
 
@@ -195,7 +195,7 @@ export default function CampaignDetail() {
   );
 }
 
-function InfluencersTab({ campaign, codes, totalUsed, currency, canEdit, onChanged }) {
+function InfluencersTab({ campaign, codes, currency, canEdit, onChanged }) {
   const limit = campaign.discountConfig?.limitTotalUses ? Number(campaign.discountConfig.usageLimit) : 0;
   const [error, setError] = useState("");
 
@@ -208,7 +208,6 @@ function InfluencersTab({ campaign, codes, totalUsed, currency, canEdit, onChang
     <div className="dp-card">
       <div className="dp-card-header">
         <h3>{codes.length} influencer(s)</h3>
-        {limit > 0 && <span className="dp-muted">{num(totalUsed)} of {num(limit)} total uses{codes.length > 1 ? " · limit is shared by all codes" : ""}</span>}
       </div>
       {error && <p className="dp-error-text">{error}</p>}
       <div className="dp-table-wrap">
