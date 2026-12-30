@@ -223,7 +223,7 @@ function InfluencersTab({ campaign, codes, totalUsed, currency, canEdit, onChang
               <tr key={c.id}>
                 <td><Link className="dp-link" to={`/influencer/${c.influencerId}`}>{c.influencerName}</Link>{c.influencerHandle && <div className="muted">@{c.influencerHandle}</div>}</td>
                 <td><code>{c.code}</code></td>
-                <td>{describeDiscount(campaign.discountKind, campaign.discountConfig, currency)}</td>
+                <td>{money(c.discount, currency)}<div className="muted">{describeDiscount(campaign.discountKind, campaign.discountConfig, currency)}</div></td>
                 <td className="muted" style={{ whiteSpace: "nowrap" }}>{fmtDate(campaign.startsAt)}<br />→ {campaign.endsAt ? fmtDate(campaign.endsAt) : "no end"}</td>
                 <td><StatusBadge status={c.status} /></td>
                 <td className="num">{num(c.used ?? c.orders)}{limit > 0 && `/${num(limit)}`}</td>
