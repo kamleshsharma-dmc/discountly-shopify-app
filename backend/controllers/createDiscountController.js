@@ -2,7 +2,7 @@ import {
   createDiscountOnShopify,
   getAvailableDiscountTypes,
 } from "../models/createDiscountModel.js";
-import { fetchDiscountFormOptions } from "../services/discountFormOptionsService.js";
+import { fetchCustomersByIds, fetchDiscountFormOptions } from "../services/discountFormOptionsService.js";
 import {
   createAutomaticBxgyDiscountService,
   createBxgyDiscountWithCouponsService,
@@ -37,9 +37,9 @@ export async function getDiscountTypes(req, res) {
 }
 
 export async function getDiscountFormOptions(req, res) {
-  const { resource, search = "", after = null } = req.query;
+  const { resource, search = "", after = null, ids } = req.query;
 
-  if (!["products", "customerSegments"].includes(resource)) {
+  if (!["products", "customers", "customerSegments"].includes(resource)) {
     return res.status(400).json({
       success: false,
       message: "Unsupported discount form option.",
@@ -54,6 +54,14 @@ export async function getDiscountFormOptions(req, res) {
   }
 
   try {
+    if (resource === "customers" && ids !== undefined) {
+      const list = String(ids).split(",");
+      if (list.length > 100 || list.some((id) => !/^gid:\/\/shopify\/Customer\/\d+$/.test(id))) {
+        return res.status(400).json({ success: false, message: "Invalid customer IDs." });
+      }
+      return res.status(200).json({ success: true, ...(await fetchCustomersByIds(list)) });
+    }
+
     const result = await fetchDiscountFormOptions(
       resource,
       search,

@@ -103,6 +103,7 @@ export const platformApi = {
   influencerProfile: (id) => api(`influencers/${id}/profile`),
   importInfluencers: (body) => api("influencers/import", { method: "POST", body }),
   setPortal: (id, body) => api(`influencers/${id}/portal`, { method: "POST", body }),
+  customersByIds: (ids) => api(`discount-creation/form-options${qs({ resource: "customers", ids })}`),
   formOptions: (resource, search = "") => api(`discount-creation/form-options${qs({ resource, search })}`),
   collections: () => api("collections"),
 };

@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import { platformApi } from "../../services/platformApi";
 import { Banner, Choice, MultiPicker } from "./ui";
+import { BrowsePicker, CustomerPicker } from "./BrowsePicker";
 
 /**
  * Campaign ka discount rule (Step 2). Shape purane campaign form jaisa hai, taaki purane campaigns bhi edit hon.
@@ -59,7 +60,7 @@ export function configErrors(kind, c) {
   if (kind !== "bxgy" && c.minimumRequirement !== "none" && !(Number(c.minimumRequirementValue) > 0)) e.push("Enter the minimum requirement value.");
   if (c.limitTotalUses && !(Number.isInteger(Number(c.usageLimit)) && Number(c.usageLimit) > 0)) e.push("Usage limit must be a positive whole number.");
   if (c.eligibility === "segments" && !c.customerSegmentIds?.length) e.push("Select at least one customer segment.");
-  if (c.eligibility === "customers" && !c.customerIds?.length) e.push("Enter at least one customer ID.");
+  if (c.eligibility === "customers" && !c.customerIds?.length) e.push("Select at least one customer.");
   return e;
 }
 
@@ -230,20 +231,19 @@ export default function DiscountConfigForm({ kind, onKindChange, value, onChange
         </div>
         <div className="dp-card dp-form">
           <h3>Customer eligibility</h3>
-          <Choice name="eligibility" value={c.eligibility} onChange={(v) => set({ eligibility: v })} options={[
-            { value: "all", label: "All customers" }, { value: "segments", label: "Segments" }, { value: "customers", label: "Specific customers" },
-          ]} />
+          <div className="dp-field">
+            <select aria-label="Customer eligibility" value={c.eligibility} onChange={(e) => set({ eligibility: e.target.value })}>
+              <option value="all">All customers</option>
+              <option value="segments">Specific customer segments</option>
+              <option value="customers">Specific customers</option>
+            </select>
+          </div>
           {c.eligibility === "segments" && (
-            <MultiPicker placeholder="Search customer segments" load={loadSegments} selected={c.selectedSegments}
+            <BrowsePicker noun="segment" load={loadSegments} selected={c.selectedSegments}
               onChange={(list) => set({ selectedSegments: list, customerSegmentIds: list.map((x) => x.id) })} />
           )}
           {c.eligibility === "customers" && (
-            <div className="dp-field">
-              <label>Shopify customer IDs</label>
-              <input value={c.customerIdInput || (c.customerIds || []).join(", ")} placeholder="7012345678901, 7012345678902"
-                onChange={(e) => set({ customerIdInput: e.target.value, customerIds: e.target.value.split(/[\s,]+/).map((x) => x.trim()).filter(Boolean) })} />
-              <small>Find the ID in Shopify admin → Customers → open a customer (number in the URL).</small>
-            </div>
+            <CustomerPicker ids={c.customerIds} onChange={(ids) => set({ customerIds: ids, customerIdInput: "" })} />
           )}
         </div>
       </div>

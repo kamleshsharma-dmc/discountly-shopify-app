@@ -24,6 +24,26 @@ const optionQueries = {
       }
     }
   `,
+  customers: `
+    query DiscountCustomers($first: Int!, $after: String, $query: String) {
+      customers(first: $first, after: $after, query: $query) {
+        edges {
+          cursor
+          node {
+            id
+            displayName
+            defaultEmailAddress {
+              emailAddress
+            }
+          }
+        }
+        pageInfo {
+          hasNextPage
+          endCursor
+        }
+      }
+    }
+  `,
   customerSegments: `
     query DiscountCustomerSegments($first: Int!, $after: String) {
       segments(first: $first, after: $after) {
@@ -48,6 +68,42 @@ function escapeSearchTerm(search) {
     .trim()
     .replace(/\\/g, "\\\\")
     .replace(/"/g, '\\"');
+}
+
+// Har shabd prefix search banta hai ("k" se "Koepp" bhi mile); operators aur field filters hata diye jaate hain
+export function customerSearch(search) {
+  const words = String(search || "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{M}\p{N}@._+\-\s]/gu, " ")
+    .split(/\s+/)
+    .map((word) => word.replace(/^-+/, ""))
+    .filter(Boolean);
+  return words.length ? words.map((word) => `${word}*`).join(" ") : null;
+}
+
+function customerOption(node) {
+  const email = node.defaultEmailAddress?.emailAddress || "";
+  const title = node.displayName || email || `Customer ${node.id.split("/").pop()}`;
+  return { id: node.id, title, subtitle: email === title ? "" : email };
+}
+
+/** Pehle se chune hue customers ke naam (campaign mein sirf IDs save hoti hain) */
+export async function fetchCustomersByIds(ids) {
+  const data = await shopifyGraphql(
+    `query DiscountCustomersByIds($ids: [ID!]!) {
+      nodes(ids: $ids) {
+        ... on Customer {
+          id
+          displayName
+          defaultEmailAddress {
+            emailAddress
+          }
+        }
+      }
+    }`,
+    { ids }
+  );
+  return { options: data.nodes.filter((node) => node?.id).map(customerOption) };
 }
 
 async function shopifyGraphql(query, variables) {
@@ -100,6 +156,8 @@ export async function fetchDiscountFormOptions(
       : "status:active";
   }
 
+  if (resource === "customers") shopifySearch = customerSearch(search);
+
   const data = await shopifyGraphql(query, {
     first: resource === "customerSegments" ? 250 : PAGE_SIZE,
     after,
@@ -116,6 +174,8 @@ export async function fetchDiscountFormOptions(
   }
 
   const options = connection.edges.map(({ node }) => {
+    if (resource === "customers") return customerOption(node);
+
     if (resource === "products") {
       return {
         id: node.id,

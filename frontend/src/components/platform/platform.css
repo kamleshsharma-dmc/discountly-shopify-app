@@ -127,6 +127,16 @@
 .dp-picker-list li button:hover { background: var(--admin-accent-soft); }
 .dp-picker-list img { width: 26px; height: 26px; border-radius: 5px; object-fit: cover; }
 
+.dp-browse { display: flex; gap: 8px; }
+.dp-browse .dp-input { flex: 1; min-width: 0; }
+.dp-browse-list { min-height: 220px; max-height: 46vh; overflow-y: auto; margin: 0 -20px -18px; border-top: 1px solid var(--admin-border); }
+.dp-browse-list > p { margin: 0; padding: 14px 20px; }
+.dp-browse-row { display: flex; align-items: center; gap: 14px; padding: 10px 20px; border-bottom: 1px solid var(--admin-border); color: var(--admin-text); cursor: pointer; }
+.dp-browse-row:hover { background: var(--admin-accent-soft); }
+.dp-browse-row input { flex: none; width: 16px; height: 16px; accent-color: var(--admin-accent); }
+.dp-browse-row span { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.dp-browse-row b { font-weight: 600; }
+
 /* Wizard */
 .dp-steps { display: flex; gap: 6px; flex-wrap: wrap; }
 .dp-step { display: flex; align-items: center; gap: 8px; padding: 8px 14px 8px 8px; border-radius: 999px; border: 1px solid var(--admin-border); background: var(--admin-surface); color: var(--admin-text-muted); font-size: 13px; font-weight: 650; cursor: pointer; }
