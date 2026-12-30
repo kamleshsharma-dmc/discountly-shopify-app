@@ -224,13 +224,13 @@ async function resolveRedeemIds(campaign, coupons) {
 }
 
 /** Campaign ka Shopify discount banata hai (pehle code ke saath). Code clash ho to agla code try. */
-async function ensureCampaignNode(campaign, candidates, results, { startsAt } = {}) {
+async function ensureCampaignNode(campaign, candidates, results) {
   if (campaign.shopifyDiscountId) return campaign;
   for (const coupon of candidates) {
     try {
       const input = buildDiscountInput(campaign.discountKind, campaign.discountConfig, {
         title: campaign.name, code: coupon.coupon_code,
-        startsAt: iso(startsAt || campaign.startsAt), endsAt: iso(campaign.endsAt),
+        startsAt: iso(campaign.startsAt), endsAt: iso(campaign.endsAt),
       });
       const node = await createCampaignDiscount(campaign.discountKind, input);
       const updated = await updateCampaignRow(campaign.id, { shopifyDiscountId: node.id, shopifyStatus: node.shopifyStatus, lastError: null }, campaign.shop);
@@ -290,14 +290,17 @@ const HANDLERS = {
       return results;
     }
     let node = { ...campaign };
+    // Start date future ki hai to wahi rakho: codes us date tak "Scheduled" rahenge
+    const future = new Date(campaign.startsAt) > new Date();
+    const campaignStatus = future ? "scheduled" : "active";
+    const codeStatus = future ? "Scheduled" : "Active";
 
     if (!node.shopifyDiscountId) {
-      // Draft campaign ke code activate = campaign abhi launch
-      const now = new Date();
-      node = await updateCampaignRow(campaign.id, { status: "active", startsAt: new Date(campaign.startsAt) > now ? now : campaign.startsAt }, campaign.shop);
-      node = await ensureCampaignNode(node, coupons, results, { startsAt: node.startsAt });
+      // Draft campaign ke code activate = campaign launch (ya start date par schedule)
+      node = await updateCampaignRow(campaign.id, { status: campaignStatus }, campaign.shop);
+      node = await ensureCampaignNode(node, coupons, results);
       if (!node.shopifyDiscountId) return results;
-      await addCodes(node, coupons, results, "Active");
+      await addCodes(node, coupons, results, codeStatus);
       return results;
     }
 
@@ -309,13 +312,13 @@ const HANDLERS = {
         await deleteRedeemCodes(node.shopifyDiscountId, await resolveRedeemIds(node, others));
         for (const c of others) await setCoupon(c.id, { redeem_code_id: null, shopify_discount_id: null, status: "Inactive" });
       }
-      await addCodes(node, coupons, results, "Active");
+      await addCodes(node, coupons, results, codeStatus);
       const state = await setCampaignWindow(node.discountKind, node.shopifyDiscountId, {
-        startsAt: new Date().toISOString(), endsAt: iso(node.endsAt),
+        startsAt: future ? iso(node.startsAt) : new Date().toISOString(), endsAt: iso(node.endsAt),
       });
-      await updateCampaignRow(node.id, { status: "active", shopifyStatus: state.shopifyStatus }, campaign.shop);
+      await updateCampaignRow(node.id, { status: campaignStatus, shopifyStatus: state.shopifyStatus }, campaign.shop);
       for (const c of coupons) {
-        if (!results.has(c.id)) { await setCoupon(c.id, { status: "Active", last_error: null }); results.set(c.id, { ok: true }); }
+        if (!results.has(c.id)) { await setCoupon(c.id, { status: codeStatus, last_error: null }); results.set(c.id, { ok: true }); }
       }
       return results;
     }

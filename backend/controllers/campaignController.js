@@ -123,7 +123,9 @@ export async function getCampaignDetail(req, res) {
 
 export async function createCampaign(req, res) {
   const b = req.body || {};
-  const action = ["draft", "schedule", "activate"].includes(b.action) ? b.action : "draft";
+  let action = ["draft", "schedule", "activate"].includes(b.action) ? b.action : "draft";
+  // Chuni hui start date future ki hai to use badlo mat: campaign usi date par schedule hota hai
+  if (action === "activate" && new Date(b.startsAt) > new Date()) action = "schedule";
   const kind = DISCOUNT_KINDS.includes(b.discountKind) ? b.discountKind : "basic";
   const assignments = normAssignments(b.influencers);
   const errors = [...validateDetails(b), ...validateDiscountConfig(kind, b.discountConfig || {})];

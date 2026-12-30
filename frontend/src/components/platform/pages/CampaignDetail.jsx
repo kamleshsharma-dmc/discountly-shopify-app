@@ -75,7 +75,7 @@ export default function CampaignDetail() {
   }
 
   const CONFIRMS = {
-    activate: { title: "Activate campaign now?", body: `Creates the campaign discount in Shopify with ${unpublished} code(s) and makes them usable immediately.`, label: "Activate", run: () => act("launch", { mode: "activate" }, "Campaign activated. Codes are being published.") },
+    activate: { title: "Activate campaign now?", body: `Creates the campaign discount in Shopify with ${unpublished} code(s) and makes them usable immediately.${new Date(c.startsAt) > new Date() ? ` The start date changes from ${fmtDate(c.startsAt, true)} to now. To keep that date, use Schedule instead.` : ""}`, label: "Activate", run: () => act("launch", { mode: "activate" }, "Campaign activated. Codes are being published.") },
     schedule: { title: "Schedule campaign?", body: `Creates the campaign in Shopify now. Codes start working on ${fmtDate(c.startsAt, true)}.`, label: "Schedule", run: () => act("launch", { mode: "schedule" }, "Campaign scheduled.") },
     pause: { title: "Pause campaign?", body: `All ${live} live code(s) stop working right away. You can resume later.`, label: "Pause", danger: true, run: () => act("pause", {}, "Campaign paused.") },
     resume: { title: "Resume campaign?", body: "Codes in Shopify start working again until the end date.", label: "Resume", run: () => act("resume", {}, "Campaign resumed.") },

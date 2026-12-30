@@ -102,7 +102,7 @@ export default function CampaignWizard() {
   async function submit(action) {
     const all = [0, 1, 3].flatMap(stepErrors);
     if (action !== "draft" && !assignments.length) all.push("Select at least one influencer to launch.");
-    if (action === "schedule" && new Date(details.startsAt) <= new Date()) all.push("To schedule, the start date must be in the future. Use “Activate now” instead.");
+    if (action === "schedule" && new Date(details.startsAt) <= new Date()) all.push("To schedule, the start date must be in the future. Choose a later start date.");
     setErrors(all);
     if (all.length) return;
     setSaving(action);
@@ -120,6 +120,7 @@ export default function CampaignWizard() {
     }
   }
 
+  const startsLater = new Date(details.startsAt) > new Date();
   const sample = (style) => (style === "random" ? `${codeSettings.prefix || "DIWALI"}-7KQ2MX` : style === "handle" ? `${codeSettings.prefix || "DIWALI"}-PRIYASTYLES${codeSettings.suffix}` : `${codeSettings.prefix || "DIW"}PRI${kind === "basic" ? config.discountValue : ""}`);
 
   return (
@@ -210,14 +211,16 @@ export default function CampaignWizard() {
           </dl>
           <div style={{ marginTop: 16 }}>
             <Banner tone="info">
-              <b>Save as draft</b> keeps everything in Discountly only. <b>Schedule</b> creates the campaign in Shopify now; codes start working at the start date.
-              <b> Activate now</b> makes the codes usable immediately. All codes stop automatically at the end date — no manual step needed.
+              <b>Save as draft</b> keeps everything in Discountly only. {startsLater
+                ? <><b>Schedule</b> creates the campaign in Shopify now; codes start working on {fmtDate(details.startsAt, true)}. To start right away, change the start date in step 1.</>
+                : <><b>Activate now</b> makes the codes usable immediately.</>} All codes stop automatically at the end date — no manual step needed.
             </Banner>
           </div>
           <div className="dp-actions" style={{ justifyContent: "flex-end", marginTop: 16 }}>
             <button type="button" className="dp-btn" disabled={!!saving} onClick={() => submit("draft")}>{saving === "draft" ? "Saving…" : "Save as draft"}</button>
-            <button type="button" className="dp-btn soft" disabled={!!saving || new Date(details.startsAt) <= new Date()} onClick={() => submit("schedule")}>{saving === "schedule" ? "Scheduling…" : "Schedule"}</button>
-            <button type="button" className="dp-btn primary" disabled={!!saving} onClick={() => submit("activate")}>{saving === "activate" ? "Activating…" : "Activate now"}</button>
+            {startsLater
+              ? <button type="button" className="dp-btn primary" disabled={!!saving} onClick={() => submit("schedule")}>{saving === "schedule" ? "Scheduling…" : "Schedule"}</button>
+              : <button type="button" className="dp-btn primary" disabled={!!saving} onClick={() => submit("activate")}>{saving === "activate" ? "Activating…" : "Activate now"}</button>}
           </div>
         </div>
       )}
