@@ -74,11 +74,6 @@ export default function DiscountConfigForm({ kind, onKindChange, value, onChange
     const s = q.trim().toLowerCase();
     return (d.collections || []).filter((x) => !s || String(x.title).toLowerCase().includes(s)).slice(0, 50);
   }, []);
-  const loadSegments = useCallback(async (q) => {
-    const d = await platformApi.formOptions("customerSegments");
-    const s = q.trim().toLowerCase();
-    return (d.options || []).filter((x) => !s || String(x.title).toLowerCase().includes(s));
-  }, []);
   const itemsLoader = (type) => (type === "collections" ? loadCollections : loadProducts);
 
   return (
@@ -116,11 +111,23 @@ export default function DiscountConfigForm({ kind, onKindChange, value, onChange
           {c.discountMethod === "fixed" && (
             <label className="dp-check"><input type="checkbox" checked={c.fixedAmountPerItem} onChange={(e) => set({ fixedAmountPerItem: e.target.checked })} />Apply the amount to each eligible item (instead of once per order)</label>
           )}
-          <div className="dp-field">
-            <label>Applies to</label>
-            <Choice name="appliesTo" value={c.appliesTo} onChange={(v) => set({ appliesTo: v })} options={[
-              { value: "all", label: "All products" }, { value: "collections", label: "Specific collections" }, { value: "products", label: "Specific products" },
-            ]} />
+          <div className="dp-form-row">
+            <div className="dp-field">
+              <label>Applies to</label>
+              <select value={c.appliesTo} onChange={(e) => set({ appliesTo: e.target.value })}>
+                <option value="all">All products</option>
+                <option value="collections">Specific collections</option>
+                <option value="products">Specific products</option>
+              </select>
+            </div>
+            <div className="dp-field">
+              <label>Purchase type</label>
+              <select value={c.purchaseType} onChange={(e) => set({ purchaseType: e.target.value })}>
+                <option value="one_time">One-time purchase</option>
+                <option value="subscription">Subscription</option>
+                <option value="both">Both</option>
+              </select>
+            </div>
           </div>
           {c.appliesTo === "collections" && (
             <MultiPicker label="Collections" placeholder="Search collections" load={loadCollections} selected={c.selectedCollections}
@@ -206,44 +213,18 @@ export default function DiscountConfigForm({ kind, onKindChange, value, onChange
         </div>
       )}
 
-      <div className="dp-grid-even">
-        <div className="dp-card dp-form">
-          <h3>Usage limits</h3>
-          <label className="dp-check"><input type="checkbox" checked={c.limitTotalUses} onChange={(e) => set({ limitTotalUses: e.target.checked })} />Limit total uses of this campaign’s discount</label>
-          {c.limitTotalUses && (
-            <div className="dp-field"><label>Total uses (all codes together)</label><input type="number" min="1" value={c.usageLimit} onChange={(e) => set({ usageLimit: e.target.value })} /></div>
-          )}
-          <label className="dp-check"><input type="checkbox" checked={c.appliesOncePerCustomer} onChange={(e) => set({ appliesOncePerCustomer: e.target.checked })} />Limit to one use per customer</label>
-          <p className="dp-muted" style={{ margin: 0 }}>Shopify applies usage limits to the campaign’s shared discount, so the total is across all influencer codes.</p>
-        </div>
-        <div className="dp-card dp-form">
-          <h3>Customer eligibility</h3>
-          <Choice name="eligibility" value={c.eligibility} onChange={(v) => set({ eligibility: v })} options={[
-            { value: "all", label: "All customers" }, { value: "segments", label: "Segments" }, { value: "customers", label: "Specific customers" },
-          ]} />
-          {c.eligibility === "segments" && (
-            <MultiPicker placeholder="Search customer segments" load={loadSegments} selected={c.selectedSegments}
-              onChange={(list) => set({ selectedSegments: list, customerSegmentIds: list.map((x) => x.id) })} />
-          )}
-          {c.eligibility === "customers" && (
-            <div className="dp-field">
-              <label>Shopify customer IDs</label>
-              <input value={c.customerIdInput || (c.customerIds || []).join(", ")} placeholder="7012345678901, 7012345678902"
-                onChange={(e) => set({ customerIdInput: e.target.value, customerIds: e.target.value.split(/[\s,]+/).map((x) => x.trim()).filter(Boolean) })} />
-              <small>Find the ID in Shopify admin → Customers → open a customer (number in the URL).</small>
-            </div>
-          )}
-          {kind !== "free_shipping" && (
-            <div className="dp-field">
-              <label>Purchase type</label>
-              <select value={c.purchaseType} onChange={(e) => set({ purchaseType: e.target.value })}>
-                <option value="one_time">One-time purchase</option>
-                <option value="subscription">Subscription</option>
-                <option value="both">Both</option>
-              </select>
-            </div>
-          )}
-        </div>
+      <div className="dp-card dp-form">
+        <h3>Usage limits</h3>
+        <label className="dp-check"><input type="checkbox" checked={c.limitTotalUses} onChange={(e) => set({ limitTotalUses: e.target.checked })} />Limit total uses of this campaign’s discount</label>
+        {c.limitTotalUses && (
+          <div className="dp-field"><label>Total uses (all codes together)</label><input type="number" min="1" value={c.usageLimit} onChange={(e) => set({ usageLimit: e.target.value })} /></div>
+        )}
+        <label className="dp-check"><input type="checkbox" checked={c.appliesOncePerCustomer} onChange={(e) => set({ appliesOncePerCustomer: e.target.checked })} />Limit to one use per customer</label>
+        <p className="dp-muted" style={{ margin: 0 }}>Shopify applies usage limits to the campaign’s shared discount, so the total is across all influencer codes.</p>
+        {/* Purane campaigns ki customer limit chupchaap na hate: sirf dikhao, save par waisi hi rehti hai */}
+        {c.eligibility !== "all" && (
+          <p className="dp-muted" style={{ margin: 0 }}>This campaign is limited to {c.eligibility === "segments" ? `${c.customerSegmentIds.length} customer segment(s)` : `${c.customerIds.length} specific customer(s)`}. Saving keeps that limit.</p>
+        )}
       </div>
 
       <div className="dp-card dp-form">
