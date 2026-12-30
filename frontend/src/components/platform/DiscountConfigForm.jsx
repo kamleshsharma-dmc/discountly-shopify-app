@@ -74,6 +74,11 @@ export default function DiscountConfigForm({ kind, onKindChange, value, onChange
     const s = q.trim().toLowerCase();
     return (d.collections || []).filter((x) => !s || String(x.title).toLowerCase().includes(s)).slice(0, 50);
   }, []);
+  const loadSegments = useCallback(async (q) => {
+    const d = await platformApi.formOptions("customerSegments");
+    const s = q.trim().toLowerCase();
+    return (d.options || []).filter((x) => !s || String(x.title).toLowerCase().includes(s));
+  }, []);
   const itemsLoader = (type) => (type === "collections" ? loadCollections : loadProducts);
 
   return (
@@ -213,18 +218,34 @@ export default function DiscountConfigForm({ kind, onKindChange, value, onChange
         </div>
       )}
 
-      <div className="dp-card dp-form">
-        <h3>Usage limits</h3>
-        <label className="dp-check"><input type="checkbox" checked={c.limitTotalUses} onChange={(e) => set({ limitTotalUses: e.target.checked })} />Limit total uses of this campaign’s discount</label>
-        {c.limitTotalUses && (
-          <div className="dp-field"><label>Total uses (all codes together)</label><input type="number" min="1" value={c.usageLimit} onChange={(e) => set({ usageLimit: e.target.value })} /></div>
-        )}
-        <label className="dp-check"><input type="checkbox" checked={c.appliesOncePerCustomer} onChange={(e) => set({ appliesOncePerCustomer: e.target.checked })} />Limit to one use per customer</label>
-        <p className="dp-muted" style={{ margin: 0 }}>Shopify applies usage limits to the campaign’s shared discount, so the total is across all influencer codes.</p>
-        {/* Purane campaigns ki customer limit chupchaap na hate: sirf dikhao, save par waisi hi rehti hai */}
-        {c.eligibility !== "all" && (
-          <p className="dp-muted" style={{ margin: 0 }}>This campaign is limited to {c.eligibility === "segments" ? `${c.customerSegmentIds.length} customer segment(s)` : `${c.customerIds.length} specific customer(s)`}. Saving keeps that limit.</p>
-        )}
+      <div className="dp-grid-even">
+        <div className="dp-card dp-form">
+          <h3>Usage limits</h3>
+          <label className="dp-check"><input type="checkbox" checked={c.limitTotalUses} onChange={(e) => set({ limitTotalUses: e.target.checked })} />Limit total uses of this campaign’s discount</label>
+          {c.limitTotalUses && (
+            <div className="dp-field"><label>Total uses (all codes together)</label><input type="number" min="1" value={c.usageLimit} onChange={(e) => set({ usageLimit: e.target.value })} /></div>
+          )}
+          <label className="dp-check"><input type="checkbox" checked={c.appliesOncePerCustomer} onChange={(e) => set({ appliesOncePerCustomer: e.target.checked })} />Limit to one use per customer</label>
+          <p className="dp-muted" style={{ margin: 0 }}>Shopify applies usage limits to the campaign’s shared discount, so the total is across all influencer codes.</p>
+        </div>
+        <div className="dp-card dp-form">
+          <h3>Customer eligibility</h3>
+          <Choice name="eligibility" value={c.eligibility} onChange={(v) => set({ eligibility: v })} options={[
+            { value: "all", label: "All customers" }, { value: "segments", label: "Segments" }, { value: "customers", label: "Specific customers" },
+          ]} />
+          {c.eligibility === "segments" && (
+            <MultiPicker placeholder="Search customer segments" load={loadSegments} selected={c.selectedSegments}
+              onChange={(list) => set({ selectedSegments: list, customerSegmentIds: list.map((x) => x.id) })} />
+          )}
+          {c.eligibility === "customers" && (
+            <div className="dp-field">
+              <label>Shopify customer IDs</label>
+              <input value={c.customerIdInput || (c.customerIds || []).join(", ")} placeholder="7012345678901, 7012345678902"
+                onChange={(e) => set({ customerIdInput: e.target.value, customerIds: e.target.value.split(/[\s,]+/).map((x) => x.trim()).filter(Boolean) })} />
+              <small>Find the ID in Shopify admin → Customers → open a customer (number in the URL).</small>
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="dp-card dp-form">

@@ -210,6 +210,7 @@ export default function CampaignWizard() {
             <dt>Runs</dt><dd>{fmtDate(details.startsAt, true)} → {details.endsAt ? fmtDate(details.endsAt, true) : "no end date"}</dd>
             <dt>Discount rule</dt><dd>{describeDiscount(kind, config, currency)}</dd>
             <dt>Usage</dt><dd>{config.limitTotalUses ? `${config.usageLimit} total uses` : "Unlimited uses"}{config.appliesOncePerCustomer ? " · once per customer" : ""}</dd>
+            <dt>Eligibility</dt><dd>{config.eligibility === "all" ? "All customers" : config.eligibility === "segments" ? `${config.customerSegmentIds.length} segment(s)` : `${config.customerIds.length} customer(s)`}</dd>
             <dt>Influencers</dt><dd>{assignments.length} selected</dd>
             <dt>Codes</dt><dd>{preview ? `${preview.length} unique codes, e.g. ${preview.slice(0, 3).map((p) => p.code).join(", ")}` : "—"}</dd>
           </dl>
