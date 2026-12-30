@@ -186,6 +186,12 @@
 .dp-list-row:last-child { border-bottom: 0; }
 .dp-pagination { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; font-size: 13px; color: var(--admin-text-muted); flex-wrap: wrap; }
 .dp-bulkbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 12px; margin-bottom: 12px; border-radius: 10px; background: var(--admin-accent-soft); color: var(--admin-accent-text); font-size: 13px; font-weight: 600; }
+.dp-menu { position: relative; }
+.dp-menu-list { position: absolute; z-index: 40; top: calc(100% + 6px); left: 0; min-width: 170px; padding: 6px; background: var(--admin-surface); border: 1px solid var(--admin-border-strong); border-radius: 10px; box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14); }
+.dp-menu-list button { display: block; width: 100%; padding: 8px 10px; border: 0; border-radius: 7px; background: transparent; color: var(--admin-text); font: inherit; font-weight: 500; text-align: left; cursor: pointer; }
+.dp-menu-list button:hover, .dp-menu-list button:focus-visible { background: var(--admin-surface-muted); }
+.dp-menu-list button.danger { color: var(--admin-danger); }
+.dp-menu-list hr { margin: 6px 0; border: 0; border-top: 1px solid var(--admin-border); }
 .dp-divider { height: 1px; background: var(--admin-border); margin: 4px 0; }
 
 /* ---------- dashboard alerts ---------- */

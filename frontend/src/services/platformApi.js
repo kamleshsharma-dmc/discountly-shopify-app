@@ -77,6 +77,7 @@ export const platformApi = {
   updateCampaign: (id, body) => api(`campaigns/${id}`, { method: "PUT", body }),
   deleteCampaign: (id) => api(`campaigns/${id}`, { method: "DELETE" }),
   campaignAction: (id, action, body = {}) => api(`campaigns/${id}/${action}`, { method: "POST", body }),
+  bulkCampaigns: (body) => api("campaigns/bulk", { method: "POST", body }),
   addInfluencers: (id, influencers) => api(`campaigns/${id}/influencers`, { method: "POST", body: { influencers } }),
   setCommission: (id, couponId, body) => api(`campaigns/${id}/codes/${couponId}/commission`, { method: "PUT", body }),
   removeDraftCode: (id, couponId) => api(`campaigns/${id}/codes/${couponId}`, { method: "DELETE" }),

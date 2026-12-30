@@ -10,7 +10,7 @@ import { enqueueJob } from "../services/jobService.js";
 import { generateCodes, takenCodes, validateCodes } from "../services/codeGenerator.js";
 import {
   DISCOUNT_KINDS, validateDiscountConfig, buildDiscountInput, updateCampaignDiscount, listRedeemCodes, fetchUsageLimit,
-  setCampaignWindow, deactivateCampaignDiscount, legacyDiscountType,
+  setCampaignWindow, deactivateCampaignDiscount, deleteCampaignDiscount, changeDiscountTags, legacyDiscountType,
 } from "../services/campaignDiscountService.js";
 
 const COMMISSION_TYPES = ["none", "percentage", "fixed_per_order"];
@@ -359,6 +359,97 @@ export async function deleteCampaign(req, res) {
   await query("DELETE FROM campaigns WHERE id = $1", [c.id]);
   await logAudit({ actor: actorOf(req), action: "campaign_deleted", entityType: "campaign", entityId: c.id, summary: `Deleted draft campaign "${c.name}"` });
   return res.json({ success: true });
+}
+
+// ---------------- bulk actions (campaign list) ----------------
+
+const BULK_ACTIONS = ["activate", "deactivate", "add_tags", "remove_tags", "delete"];
+const MAX_BULK = 100;
+const reject = (message) => { throw Object.assign(new Error(message), { status: 400 }); };
+
+/** Single-campaign handler ko bulk se chalata hai, taaki rules, Shopify calls aur audit log bilkul same rahein */
+async function runSingle(handler, req, id, body = {}) {
+  let status = 200;
+  const res = { status(code) { status = code; return res; }, json: (data) => data };
+  const out = await handler({ shop: req.shop, staff: req.staff, params: { id }, body }, res);
+  if (status >= 400) throw Object.assign(new Error(out.message), { status });
+  return out;
+}
+
+/** Shopify discount ke saath poora campaign delete. Orders wale campaign delete nahi hote (reports ki history) */
+async function removeCampaign(req, c) {
+  const { orders, jobs } = (await query(
+    `SELECT (SELECT count(*) FROM influencer_orders o
+              WHERE o.shop = $1 AND (o.campaign_id = $2 OR o.coupon_id IN (SELECT id FROM influencer_coupons WHERE campaign_id = $2)))::int AS orders,
+            (SELECT count(*) FROM bulk_job_items i
+               JOIN bulk_jobs j ON j.id = i.job_id
+               JOIN influencer_coupons cc ON cc.id = i.coupon_id
+              WHERE cc.campaign_id = $2 AND j.status IN ('queued', 'running'))::int AS jobs`,
+    [req.shop, c.id]
+  )).rows[0];
+  if (orders) reject(`Has ${orders} order(s). Deactivate it instead so reporting history is kept.`);
+  if (jobs) reject("Its codes are still being processed. Try again when that finishes.");
+  if (c.shopifyDiscountId) {
+    try { await deleteCampaignDiscount(c.shopifyDiscountId); } catch (error) {
+      if (!/not exist|not found/i.test(error.message)) throw error;
+    }
+  }
+  await withTransaction(async (client) => {
+    await client.query(
+      `DELETE FROM influencer_discount_assignments
+        WHERE shop = $1 AND discount_code IN (SELECT coupon_code FROM influencer_coupons WHERE shop = $1 AND campaign_id = $2)`,
+      [req.shop, c.id]
+    );
+    await client.query("DELETE FROM campaigns WHERE shop = $1 AND id = $2", [req.shop, c.id]);
+  });
+  await logAudit({ actor: actorOf(req), action: "campaign_deleted", entityType: "campaign", entityId: c.id,
+    summary: `Deleted campaign "${c.name}"${c.shopifyDiscountId ? " and its Shopify discount" : ""}` });
+}
+
+async function applyBulkAction(req, action, c, tags) {
+  if (action === "activate") {
+    if (c.status === "paused") return runSingle(resumeCampaign, req, c.id);
+    if (c.status === "completed") reject("Campaign is completed. Edit it to extend the end date first.");
+    if (c.status !== "draft") reject(`Campaign is already ${c.status}.`);
+    // Future start date badlo mat: campaign usi date par schedule hota hai
+    return runSingle(launchCampaign, req, c.id, { mode: new Date(c.startsAt) > new Date() ? "schedule" : "activate" });
+  }
+  if (action === "deactivate") return runSingle(pauseCampaign, req, c.id);
+  if (action === "delete") return removeCampaign(req, c);
+
+  if (!c.shopifyDiscountId) reject("Not in Shopify yet. Activate it first, then change its tags.");
+  const adding = action === "add_tags";
+  await changeDiscountTags(c.shopifyDiscountId, adding ? "add" : "remove", tags);
+  await logAudit({ actor: actorOf(req), action: adding ? "campaign_tags_added" : "campaign_tags_removed", entityType: "campaign", entityId: c.id,
+    summary: `${adding ? "Added" : "Removed"} tag(s) ${tags.join(", ")} ${adding ? "to" : "from"} "${c.name}"` });
+  return null;
+}
+
+/** { action, campaignIds, tags?, confirm? } — har campaign ka alag result, ek fail ho to baaki chalte rehte hain */
+export async function bulkCampaignAction(req, res) {
+  const { action, campaignIds, confirm } = req.body || {};
+  if (!BULK_ACTIONS.includes(action)) return fail(res, 400, "Unknown action.");
+  const ids = [...new Set((Array.isArray(campaignIds) ? campaignIds : []).filter(isValidId))];
+  if (!ids.length) return fail(res, 400, "Select at least one campaign.");
+  if (ids.length > MAX_BULK) return fail(res, 400, `Select up to ${MAX_BULK} campaigns at a time.`);
+  if (action === "delete" && confirm !== "DELETE") return fail(res, 400, 'Type "DELETE" to confirm deletion.');
+  const tags = [...new Set((Array.isArray(req.body.tags) ? req.body.tags : []).map((t) => String(t).trim()).filter(Boolean))];
+  if (action.endsWith("_tags") && !tags.length) return fail(res, 400, "Enter at least one tag.");
+
+  await refreshTimeStatuses(req.shop);
+  const results = [];
+  for (const id of ids) {
+    const c = await getCampaign(id);
+    if (!c) { results.push({ id, name: "Campaign", ok: false, error: "Campaign not found." }); continue; }
+    try {
+      const out = await applyBulkAction(req, action, c, tags);
+      results.push({ id, name: c.name, ok: true, jobId: out?.job?.id || null });
+    } catch (error) {
+      if (!error.status) console.error(`Bulk ${action} failed for campaign ${id}:`, error.message);
+      results.push({ id, name: c.name, ok: false, error: error.message });
+    }
+  }
+  return res.json({ success: true, results });
 }
 
 export async function addInfluencersToCampaign(req, res) {

@@ -3,7 +3,7 @@ import { requireRole } from "../middleware/roles.js";
 import {
   listCampaigns, getCampaignDetail, createCampaign, updateCampaign, launchCampaign, pauseCampaign, resumeCampaign,
   completeCampaign, duplicateCampaign, saveAsTemplate, deleteCampaign, addInfluencersToCampaign,
-  updateCodeCommission, removeDraftCode,
+  updateCodeCommission, removeDraftCode, bulkCampaignAction,
 } from "../controllers/campaignController.js";
 import {
   listCodes, exportCodes, getCode, previewCodes, validateCodeList, renameCode, bulkCodeAction, singleCodeAction,
@@ -24,6 +24,7 @@ import {
 export const campaignRouter = express.Router();
 campaignRouter.get("/", listCampaigns);
 campaignRouter.post("/", requireRole("manager"), createCampaign);
+campaignRouter.post("/bulk", requireRole("admin"), bulkCampaignAction);
 campaignRouter.get("/:id", getCampaignDetail);
 campaignRouter.put("/:id", requireRole("manager"), updateCampaign);
 campaignRouter.delete("/:id", requireRole("admin"), deleteCampaign);

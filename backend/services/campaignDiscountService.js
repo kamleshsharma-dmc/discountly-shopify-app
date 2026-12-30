@@ -256,6 +256,16 @@ export async function deleteCampaignDiscount(id) {
   assertNoUserErrors(data.discountCodeDelete, "Delete campaign discount");
 }
 
+/** Shopify discount par tags jodna / hatana. Tags API code discount ko DiscountNode ID se pehchanti hai (number wahi rehta hai) */
+export async function changeDiscountTags(id, action, tags) {
+  const name = action === "remove" ? "tagsRemove" : "tagsAdd";
+  const data = await shopifyGraphQL(
+    `mutation($id: ID!, $tags: [String!]!) { ${name}(id: $id, tags: $tags) { userErrors { field message } } }`,
+    { id: `gid://shopify/DiscountNode/${String(id).split("/").pop()}`, tags }
+  );
+  assertNoUserErrors(data[name], action === "remove" ? "Remove tags" : "Add tags");
+}
+
 export async function fetchCampaignDiscount(id) {
   const data = await shopifyGraphQL(`query($id: ID!) { codeDiscountNode(id: $id) { ${NODE_FIELDS} } }`, { id });
   return data.codeDiscountNode ? nodeState(data.codeDiscountNode) : null;
