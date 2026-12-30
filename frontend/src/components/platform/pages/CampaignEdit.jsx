@@ -14,7 +14,6 @@ export default function CampaignEdit() {
   const [details, setDetails] = useState(null);
   const [kind, setKind] = useState("basic");
   const [config, setConfig] = useState(null);
-  const [prefix, setPrefix] = useState("");
   const [errors, setErrors] = useState([]);
   const [saving, setSaving] = useState(false);
 
@@ -24,7 +23,6 @@ export default function CampaignEdit() {
     setDetails({ name: c.name, description: c.description || "", campaignType: c.campaignType, startsAt: c.startsAt, endsAt: c.endsAt });
     setKind(c.discountKind);
     setConfig(withDefaults(c.discountConfig));
-    setPrefix(c.codeSettings?.prefix || "");
   }, [data]);
 
   if (loading || (!details && !error)) return <section className="dp-page"><div className="dp-card dp-empty">Loading…</div></section>;
@@ -41,7 +39,7 @@ export default function CampaignEdit() {
     if (e.length) return;
     setSaving(true);
     try {
-      await platformApi.updateCampaign(c.id, { ...details, discountKind: kind, discountConfig: config, codeSettings: { ...c.codeSettings, prefix } });
+      await platformApi.updateCampaign(c.id, { ...details, discountKind: kind, discountConfig: config });
       navigate(`/campaigns/${c.id}`);
     } catch (err) {
       setErrors([err.message]);
@@ -65,7 +63,7 @@ export default function CampaignEdit() {
       <DiscountConfigForm kind={kind} onKindChange={setKind} value={config} onChange={setConfig} currency={staff?.currency || "INR"} lockedKind={Boolean(c.shopifyDiscountId)} liveCodes={live} />
       <div className="dp-card dp-form">
         <h3>Code prefix for newly added influencers</h3>
-        <div className="dp-field" style={{ maxWidth: 320 }}><input value={prefix} onChange={(e) => setPrefix(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))} /><small>Existing codes keep their text.</small></div>
+        <div className="dp-field" style={{ maxWidth: 320 }}><input value={c.codeSettings?.prefix || ""} disabled aria-label="Code prefix" style={{ opacity: 0.6, cursor: "not-allowed" }} /><small>The prefix is set when the campaign is created and can’t be changed.</small></div>
       </div>
     </section>
   );
