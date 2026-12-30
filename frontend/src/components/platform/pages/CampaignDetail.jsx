@@ -4,14 +4,12 @@ import { download, platformApi, qs, useApi } from "../../../services/platformApi
 import {
   Banner, DateRange, JobProgress, Modal, Stats, StatusBadge, Tabs, TrendChart, describeDiscount, fmtDate, money, num,
 } from "../ui";
-import CodesTable from "../CodesTable";
 import { AuditList } from "./AuditLogPage";
 import { useStaff } from "../useStaff";
 
 const TABS = [
   { id: "overview", label: "Overview" },
   { id: "influencers", label: "Influencers" },
-  { id: "codes", label: "Discount codes" },
   { id: "performance", label: "Performance" },
   { id: "activity", label: "Activity" },
 ];
@@ -22,7 +20,7 @@ export default function CampaignDetail() {
   const [params, setParams] = useSearchParams();
   const staff = useStaff();
   const currency = staff?.currency || "INR";
-  const [tab, setTab] = useState(params.get("tab") || "overview");
+  const [tab, setTab] = useState(TABS.some((t) => t.id === params.get("tab")) ? params.get("tab") : "overview");
   const [jobId, setJobId] = useState(params.get("job"));
   const [confirm, setConfirm] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -122,7 +120,7 @@ export default function CampaignDetail() {
       {message && <Banner tone={message.tone} onClose={() => setMessage(null)}>{message.text}</Banner>}
       {shownJob && <JobProgress jobId={shownJob} onDone={reload} onDismiss={() => { setJobId(null); params.delete("job"); setParams(params, { replace: true }); }} />}
       {codeStats.Failed > 0 && !running && (
-        <Banner tone="critical" title={`${codeStats.Failed} code(s) failed to publish`}>Open the Discount codes tab and filter by “Failed” to see each reason. Fix the code if needed, then Publish or Activate it again.</Banner>
+        <Banner tone="critical" title={`${codeStats.Failed} code(s) failed to publish`}>Open <Link className="dp-link" to="/codes?status=Failed">failed discount codes</Link> to see each reason. Fix the code if needed, then Publish or Activate it again.</Banner>
       )}
       {c.lastError && <Banner tone="warning" title="Last Shopify error">{c.lastError}</Banner>}
 
@@ -171,7 +169,6 @@ export default function CampaignDetail() {
       )}
 
       {tab === "influencers" && <InfluencersTab campaign={c} codes={codes} totalUsed={data.codes.reduce((sum, x) => sum + (x.used ?? x.orders), 0)} currency={currency} canEdit={canEdit} onChanged={reload} />}
-      {tab === "codes" && <CodesTable key={influencerFilter} campaignId={c.id} influencerId={influencerFilter} currency={currency} onChanged={reload} showCampaign={false} />}
       {tab === "performance" && <PerformanceTab campaign={c} currency={currency} influencerId={influencerFilter} />}
       {tab === "activity" && <div className="dp-card"><AuditList entityType="campaign" entityId={c.id} /></div>}
 

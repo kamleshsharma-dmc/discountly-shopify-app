@@ -9,7 +9,7 @@ Ab poora flow campaign ke through chalta hai:
 
 | Module | Kya mila |
 |---|---|
-| **Campaigns** | 5-step wizard (Details → Discount → Influencers → Codes preview → Review), aur Draft / Schedule / Activate now. Edit, Duplicate, Pause, Resume, Complete aur Templates bhi. Campaign page par Overview, Influencers, Discount codes, Performance aur Activity tabs hain. |
+| **Campaigns** | 5-step wizard (Details → Discount → Influencers → Codes preview → Review), aur Draft / Schedule / Activate now. Edit, Duplicate, Pause, Resume, Complete aur Templates bhi. Campaign page par Overview, Influencers, Performance aur Activity tabs hain. |
 | **Discount types** | Amount off (percentage/fixed, all/products/collections), Buy X Get Y, Free shipping. Saath mein min order value ya quantity, total usage limit, ek customer ek baar, segments / specific customers eligibility, combinations aur one-time/subscription. |
 | **Codes** | Unique codes: purana format (`PREFIX+NAME+VALUE`), random, ya social handle. Preview mein codes edit kar sakte hain, aur store ke saare codes se duplicate check hota hai. |
 | **Bulk actions** | Publish, Activate, Deactivate, Sync, Delete: selected codes par, ya current filter ke saare codes par. Ye background job mein chalte hain aur progress dikhti hai. **100 mein se 96 success hon to baaki 4 ke reasons aur "Retry eligible failures" button dikhta hai.** |
