@@ -216,13 +216,15 @@ function InfluencersTab({ campaign, codes, totalUsed, currency, canEdit, onChang
       {error && <p className="dp-error-text">{error}</p>}
       <div className="dp-table-wrap">
         <table className="dp-table">
-          <thead><tr><th>Influencer</th><th>Code</th><th>Status</th><th className="num">Used</th><th className="num">Orders</th><th className="num">Revenue</th>{canEdit && <th />}</tr></thead>
+          <thead><tr><th>Influencer</th><th>Code</th><th>Discount</th><th>Dates</th><th>Status</th><th className="num">Used</th><th className="num">Orders</th><th className="num">Revenue</th>{canEdit && <th />}</tr></thead>
           <tbody>
-            {codes.length === 0 && <tr><td colSpan={7} className="dp-empty">No influencers yet.</td></tr>}
+            {codes.length === 0 && <tr><td colSpan={9} className="dp-empty">No influencers yet.</td></tr>}
             {codes.map((c) => (
               <tr key={c.id}>
                 <td><Link className="dp-link" to={`/influencer/${c.influencerId}`}>{c.influencerName}</Link>{c.influencerHandle && <div className="muted">@{c.influencerHandle}</div>}</td>
                 <td><code>{c.code}</code></td>
+                <td>{describeDiscount(campaign.discountKind, campaign.discountConfig, currency)}</td>
+                <td className="muted" style={{ whiteSpace: "nowrap" }}>{fmtDate(campaign.startsAt)}<br />→ {campaign.endsAt ? fmtDate(campaign.endsAt) : "no end"}</td>
                 <td><StatusBadge status={c.status} /></td>
                 <td className="num">{num(c.used ?? c.orders)}{limit > 0 && `/${num(limit)}`}</td>
                 <td className="num">{num(c.orders)}</td>
